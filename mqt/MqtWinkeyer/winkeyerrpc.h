@@ -28,7 +28,7 @@
 #include "winKeyerCommon.h"
 
 
-static bool syncstat = false;
+//static bool syncstat = false;
 
 class WinkeyerRpc : public QObject
 {

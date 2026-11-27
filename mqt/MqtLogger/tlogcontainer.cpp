@@ -1,5 +1,4 @@
 #include <QStyleFactory>
-#include <QFontDialog>
 #include <QDesktopServices>
 #include <QToolTip>
 #include <QFileDialog>
@@ -1231,7 +1230,6 @@ QStringList TLogContainer::createContest(bool hf)
 
     // Must close the contest here, so get important values now
 
-    QString sname = contest->contestSettings.getValue();
     QString contestSetName = contest->contestLogSet.getValue();
     QString startAppsName = contest->contestAppSet.getValue();
 
