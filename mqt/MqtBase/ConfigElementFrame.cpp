@@ -103,6 +103,7 @@ void ConfigElementFrame::setElement(QSharedPointer<RunConfigElement> c)
     ui->advancedCheckbox->setChecked(c->showAdvanced);
     ui->enabledCheckbox->setChecked(c->rEnabled);
     ui->hideAppCheckBox->setChecked(c->hideApp);
+    ui->fontSizeSpinBox->setValue(c->appFontSize);
 
     ui->autoProg->setText(configElement->inferExecutable());
 
@@ -125,6 +126,7 @@ void ConfigElementFrame::saveElement()
         configElement->showAdvanced = ui->advancedCheckbox->isChecked();
         configElement->rEnabled = ui->enabledCheckbox->isChecked();
         configElement->hideApp = ui->hideAppCheckBox->isChecked();
+        configElement->appFontSize = ui->fontSizeSpinBox->value();
 
         configElement->appType = ui->appTypeCombo->currentText();
 
@@ -279,6 +281,7 @@ void ConfigElementFrame::on_appTypeCombo_currentTextChanged(const QString &value
         if (ui->homeDirectoryEdit->text().isEmpty())
             ui->homeDirectoryEdit->setText(".");
 
+        ui->fontSizeSpinBox->setValue(ace.appFontSize);
         localOK = ace.localOK;
         remoteOK = ace.remoteOK;
         ui->hideAppCheckBox->setChecked(ace.defaultHide);

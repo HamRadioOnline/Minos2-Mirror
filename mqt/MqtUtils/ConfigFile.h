@@ -34,6 +34,7 @@ public:
     QString name;
     QString appType;
     QString appPath;
+    int appFontSize = 100;
     QStringList requiresApps;
     bool router = false;
     bool localOK = false;
@@ -85,6 +86,7 @@ public:  		// User declarations
     bool showAdvanced = false;
     bool rEnabled = false;
     bool hideApp = false;
+    int appFontSize = 100;
 
     bool stopping = false;
 
