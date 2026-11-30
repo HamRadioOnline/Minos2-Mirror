@@ -19,6 +19,7 @@ StartConfig::StartConfig(QWidget *parent, bool showAutoStart, QString curName) :
     , curConfigName(curName)
 {
     ui->setupUi(this);
+    connect(ui->resetFontButton, &QPushButton::clicked, this, &StartConfig::onResetFontButtonClicked);
     MinosConfig *minosConfig = MinosConfig::getMinosConfig();
 
     if (curConfigName.isEmpty())
@@ -285,5 +286,14 @@ void StartConfig::on_showButton_clicked()
         ui->showButton->setText(tr("Hide"));
     }
 
+}
+
+
+void StartConfig::onResetFontButtonClicked()
+{
+    for (auto const &e: QASCONST(elementFrames))
+    {
+        e->resetFont();
+    }
 }
 

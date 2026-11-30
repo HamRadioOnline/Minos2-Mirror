@@ -114,6 +114,11 @@ void ConfigElementFrame::setNameFocus()
     ui->elementNameEdit->setFocus();
 }
 
+void ConfigElementFrame::resetFont()
+{
+    ui->fontSizeSpinBox->setValue(100);
+}
+
 void ConfigElementFrame::saveElement()
 {
     if (configElement)

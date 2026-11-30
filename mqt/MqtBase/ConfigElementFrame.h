@@ -32,6 +32,7 @@ public:
     void setElement(QSharedPointer<RunConfigElement> configElement);
     void saveElement();
     void setNameFocus();
+    void resetFont();
 
 private slots:
     void on_programBrowseButton_clicked();
