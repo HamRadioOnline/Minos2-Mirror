@@ -1714,7 +1714,11 @@ void TLogContainer::doScreenConfigAction()
     QWidget *tw = ui->contestPageControl->currentWidget();
     TSingleLogFrame *f = dynamic_cast<TSingleLogFrame *>( tw );
 
-    QString cur = f->getCurScreenLayout();
+    QString cur;
+    if (f)
+    {
+        cur = f->getCurScreenLayout();
+    }
     QString def;
     QString prot;
 
