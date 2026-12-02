@@ -1167,74 +1167,84 @@
         <translation>Type d&apos;application</translation>
     </message>
     <message>
-        <location filename="../ConfigElementFrame.ui" line="136"/>
+        <location filename="../ConfigElementFrame.ui" line="123"/>
+        <source>App Font Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ConfigElementFrame.ui" line="146"/>
+        <source>%</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ConfigElementFrame.ui" line="166"/>
         <source>Delete Entry</source>
         <translation>Supprimer entrée</translation>
     </message>
     <message>
-        <location filename="../ConfigElementFrame.ui" line="145"/>
+        <location filename="../ConfigElementFrame.ui" line="175"/>
         <source>Advanced</source>
         <translation>Avancé</translation>
     </message>
     <message>
-        <location filename="../ConfigElementFrame.ui" line="156"/>
+        <location filename="../ConfigElementFrame.ui" line="186"/>
         <source>Action</source>
         <translation>Action</translation>
     </message>
     <message>
-        <location filename="../ConfigElementFrame.ui" line="177"/>
+        <location filename="../ConfigElementFrame.ui" line="207"/>
         <source>Run Locally</source>
         <translation>Exécuter localement</translation>
     </message>
     <message>
-        <location filename="../ConfigElementFrame.ui" line="187"/>
+        <location filename="../ConfigElementFrame.ui" line="217"/>
         <source>Connect Remote</source>
         <translation>Connecter éloigné</translation>
     </message>
     <message>
-        <location filename="../ConfigElementFrame.ui" line="228"/>
+        <location filename="../ConfigElementFrame.ui" line="258"/>
         <source>Auto Infer Program Path</source>
         <translation>Déduire l&apos;emplacement du programme</translation>
     </message>
     <message>
-        <location filename="../ConfigElementFrame.ui" line="235"/>
+        <location filename="../ConfigElementFrame.ui" line="265"/>
         <source>.</source>
         <translation>.</translation>
     </message>
     <message>
-        <location filename="../ConfigElementFrame.ui" line="249"/>
+        <location filename="../ConfigElementFrame.ui" line="279"/>
         <source>Program</source>
         <translation>Programme</translation>
     </message>
     <message>
-        <location filename="../ConfigElementFrame.ui" line="263"/>
-        <location filename="../ConfigElementFrame.ui" line="312"/>
+        <location filename="../ConfigElementFrame.ui" line="293"/>
+        <location filename="../ConfigElementFrame.ui" line="342"/>
         <source>...</source>
         <translation>...</translation>
     </message>
     <message>
-        <location filename="../ConfigElementFrame.ui" line="277"/>
+        <location filename="../ConfigElementFrame.ui" line="307"/>
         <source>Parameters</source>
         <translation>Paramètres</translation>
     </message>
     <message>
-        <location filename="../ConfigElementFrame.ui" line="298"/>
+        <location filename="../ConfigElementFrame.ui" line="328"/>
         <source>Home Directory</source>
         <translation>Dossier home</translation>
     </message>
     <message>
-        <location filename="../ConfigElementFrame.ui" line="333"/>
+        <location filename="../ConfigElementFrame.ui" line="363"/>
         <source>Leave the app name and/or the server name empty to get information from any app on a server, any server, or any app on any server</source>
         <translatorcomment>Can surely be simplififed? Suggestions, please!</translatorcomment>
         <translation>Laissez le nom de l&apos;application et / ou le nom du serveur vide pour obtenir des informations à partir de n&apos;importe quelle application sur un serveur, n&apos;importe quel serveur ou n&apos;importe quelle application sur n&apos;importe quel serveur</translation>
     </message>
     <message>
-        <location filename="../ConfigElementFrame.ui" line="348"/>
+        <location filename="../ConfigElementFrame.ui" line="378"/>
         <source>Remote App Name</source>
         <translation>Nom de Application à distance</translation>
     </message>
     <message>
-        <location filename="../ConfigElementFrame.ui" line="362"/>
+        <location filename="../ConfigElementFrame.ui" line="392"/>
         <source>Remote Server</source>
         <translation>Serveur distant</translation>
     </message>
@@ -1244,22 +1254,22 @@
         <translation>&lt;Supprimé&gt;</translation>
     </message>
     <message>
-        <location filename="../ConfigElementFrame.cpp" line="168"/>
+        <location filename="../ConfigElementFrame.cpp" line="175"/>
         <source>Minos Component Program</source>
         <translation>Element du programme Minos</translation>
     </message>
     <message>
-        <location filename="../ConfigElementFrame.cpp" line="177"/>
+        <location filename="../ConfigElementFrame.cpp" line="184"/>
         <source>All Files</source>
         <translation>Tous les fichiers</translation>
     </message>
     <message>
-        <location filename="../ConfigElementFrame.cpp" line="204"/>
+        <location filename="../ConfigElementFrame.cpp" line="211"/>
         <source>Set Working Directory</source>
         <translation>Définir le répertoire de travail</translation>
     </message>
     <message>
-        <location filename="../ConfigElementFrame.cpp" line="244"/>
+        <location filename="../ConfigElementFrame.cpp" line="251"/>
         <source>Local</source>
         <translation>Local</translation>
     </message>
@@ -2705,55 +2715,60 @@ The row background will change colour when selected.</source>
         <translation>Configurer les applications Minos</translation>
     </message>
     <message>
-        <location filename="../StartConfig.ui" line="42"/>
+        <location filename="../StartConfig.ui" line="33"/>
         <source>Autostart</source>
         <translation>Lancement automatique</translation>
     </message>
     <message>
-        <location filename="../StartConfig.ui" line="49"/>
-        <location filename="../StartConfig.cpp" line="116"/>
-        <location filename="../StartConfig.cpp" line="280"/>
+        <location filename="../StartConfig.ui" line="40"/>
+        <location filename="../StartConfig.cpp" line="117"/>
+        <location filename="../StartConfig.cpp" line="281"/>
         <source>Show</source>
         <translation>Montrer</translation>
     </message>
     <message>
-        <location filename="../StartConfig.ui" line="69"/>
+        <location filename="../StartConfig.ui" line="60"/>
         <source>Save and Start Apps</source>
         <translation>Enregistrer et démarrer les applications</translation>
     </message>
     <message>
-        <location filename="../StartConfig.ui" line="76"/>
+        <location filename="../StartConfig.ui" line="67"/>
         <source>Stop Apps</source>
         <translation>Arrêter les Applications</translation>
     </message>
     <message>
-        <location filename="../StartConfig.ui" line="83"/>
+        <location filename="../StartConfig.ui" line="74"/>
         <source>New Entry</source>
         <translation>Nouvelle entrée</translation>
     </message>
     <message>
-        <location filename="../StartConfig.ui" line="94"/>
+        <location filename="../StartConfig.ui" line="85"/>
         <source>Server Name</source>
         <translation>Nom du server</translation>
     </message>
     <message>
-        <location filename="../StartConfig.ui" line="108"/>
+        <location filename="../StartConfig.ui" line="99"/>
         <source>Set Server Name</source>
         <translation>Configurer le Nom du server</translation>
     </message>
     <message>
-        <location filename="../StartConfig.ui" line="119"/>
+        <location filename="../StartConfig.ui" line="110"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../StartConfig.ui" line="159"/>
+        <location filename="../StartConfig.ui" line="150"/>
+        <source>Reset Fonts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../StartConfig.ui" line="170"/>
         <source>Save and Close</source>
         <translation>Enregistrer et fermer</translation>
     </message>
     <message>
-        <location filename="../StartConfig.cpp" line="121"/>
-        <location filename="../StartConfig.cpp" line="285"/>
+        <location filename="../StartConfig.cpp" line="122"/>
+        <location filename="../StartConfig.cpp" line="286"/>
         <source>Hide</source>
         <translation>Cacher</translation>
     </message>
