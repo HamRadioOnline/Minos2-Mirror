@@ -37,6 +37,7 @@
 #include "presetbutton.h"
 #include "skyscancontrol.h"
 #include "toolbuttonupdown.h"
+#include "rotatorUdpServer.h"
 
 #define NUM_PRESETS 10
 #define OFF false
@@ -129,6 +130,8 @@ private:
 
     RotatorFactory* rotFactory;
     RotatorBase* rotator;
+
+    RotatorUdpServer* rotatorUdpServer = nullptr;
 
     bool testMode = false;
     QString liveAntenna;

@@ -203,6 +203,18 @@ RotatorMainWindow::RotatorMainWindow(QWidget *parent) :
 
     }
 
+    rotatorUdpServer = new RotatorUdpServer(this);
+    rotatorUdpServer->enableTraceComms(traceCommsFlag);
+    connect(rotatorUdpServer, &RotatorUdpServer::bearingRequested, this, [this](int bearing) {
+        if (closeApp || skyScanActive || rotErrorFlag || !rotator || !rotator->getRotConnected())
+            return;
+
+        ui->bearingEdit->setText(QString::number(bearing));
+        rotateTo(bearing);
+    });
+    rotatorUdpServer->setAllowExternalControl(true);
+    rotatorUdpServer->startServer(12000);
+
     if (hamlibOk)
     {
         initSelectAntennaBox();
@@ -236,8 +248,6 @@ RotatorMainWindow::RotatorMainWindow(QWidget *parent) :
 
 
     setTestMode(appName.isEmpty());
-
-
 
     trace("*** Rotator Started ***");
 }
@@ -559,6 +569,7 @@ int RotatorMainWindow::openRotator()
     dumpRotatorToTraceLog();
 
     connect(rotator, &RotatorBase::bearing_updated, this, &RotatorMainWindow::displayBearing);
+    connect(rotator, &RotatorBase::bearing_updated, rotatorUdpServer, &RotatorUdpServer::updateBearing);
     connect(rotator, &RotatorBase::traceCommsMsg, this, &RotatorMainWindow::logMessage);
     connect(rotator, &RotatorBase::bearing_updated, this, &RotatorMainWindow::checkMoving);
     connect(rotator, &RotatorBase::bearing_updated, rotlog, &RotatorLog::saveBearingLog);
@@ -575,6 +586,7 @@ int RotatorMainWindow::openRotator()
     retCode = rotator->rotInit(setupAntenna->currentAntenna);
     if (retCode < 0)
     {
+            rotatorUdpServer->invalidateBearing();
             return retCode;
     }
 
@@ -629,6 +641,7 @@ int RotatorMainWindow::openRotator()
     {
         //QMessageBox::critical(this, tr("Error"), serial->errorString());
         pollTimer->stop();
+        rotatorUdpServer->invalidateBearing();
 
         stopRotation(false);           // clear flags
         showStatusMessage(tr("Rotator Open error"));
@@ -651,6 +664,8 @@ void RotatorMainWindow::closeRotator()
     if (rotator)
     {
         disconnect(rotator, &RotatorBase::bearing_updated, this, &RotatorMainWindow::displayBearing);
+        disconnect(rotator, &RotatorBase::bearing_updated, rotatorUdpServer, &RotatorUdpServer::updateBearing);
+        rotatorUdpServer->invalidateBearing();
         disconnect(rotator, &RotatorBase::traceCommsMsg, this, &RotatorMainWindow::logMessage);
         disconnect(rotator, &RotatorBase::bearing_updated, this, &RotatorMainWindow::checkMoving);
         disconnect(rotator, &RotatorBase::bearing_updated, rotlog, &RotatorLog::saveBearingLog);
@@ -2500,6 +2515,11 @@ void RotatorMainWindow::readTraceLogFlag()
 
 void RotatorMainWindow::saveTraceLogFlag(bool state)
 {
+    traceCommsFlag = state;
+    if (rotatorUdpServer != nullptr)
+    {
+        rotatorUdpServer->enableTraceComms(state);
+    }
 
     // set state of hamlib commms tracing
     if (rotator != nullptr)
