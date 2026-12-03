@@ -132,6 +132,7 @@ private:
     RotatorBase* rotator;
 
     RotatorUdpServer* rotatorUdpServer = nullptr;
+    QMetaObject::Connection kst4UdpReceiveBearingConnection;
 
     bool testMode = false;
     QString liveAntenna;

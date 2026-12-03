@@ -29,6 +29,7 @@ public:
     void enableTraceComms(bool enable);
     void setAllowExternalControl(bool enabled);
 
+    void enableSendBearingToKST4(bool enabled);
 public slots:
     void updateBearing(int bearing);
     void invalidateBearing();
@@ -46,6 +47,7 @@ private:
     int currentBearing = 0;
     bool bearingValid = false;
     bool allowExternalControl = false;
+    bool enableSendBearingToKST4Flag = false;
     bool traceComms = false;
 };
 

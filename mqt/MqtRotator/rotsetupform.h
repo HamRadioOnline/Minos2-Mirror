@@ -135,10 +135,20 @@ public:
     void checkSkyScanChkBox(bool checked);
 
 
+    void checkKST4ChkBox(bool checked);
+    void checkSendKST4BearingsChkBox(bool checked);
+    void checkReceiveKST4RotateToBearingsChkBox(bool checked);
+    void setKst4UdpItemsVisible(bool visible);
 
 
 
 
+
+
+    QString getKST4UpdNetAddress();
+    void setKST4UpdNetAddress(QString netAdd);
+    QString getKST4NetPortNum();
+    void setKST4NetPortNum(QString p);
 public slots:
 
     void comDataSpeedSelected();
@@ -176,6 +186,11 @@ private slots:
     void onCompasDialVisibleChecked(bool selected);
     void onSkyScanTabVisibleChecked(bool selected);
 
+    void onEnableKST4CheckboxChecked(bool selected);
+    void onSendKST4BearingsCheckBoxChecked(bool selected);
+    void onReceiveKST4RotateToBearingsCheckBoxChecked(bool selected);
+    void onKst4UdpNetworkAddressEdited();
+    void onKst4UdpPortAddressEdited();
 private:
     Ui::rotSetupForm *ui;
 
@@ -199,6 +214,7 @@ private:
     void fillParityBitsInfo();
     void fillHandShakeInfo();
     void fillForceLinesInfo();
+
 
 
 

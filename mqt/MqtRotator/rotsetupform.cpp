@@ -81,8 +81,16 @@ rotSetupForm::rotSetupForm(RotatorFactory* rotFactory_, srotParams* _antennaData
     connect(ui->antOffset, &QLineEdit::editingFinished, this, &rotSetupForm::antennaOffSetSelected);
     connect(ui->simCW_CCWcmd, &QCheckBox::clicked, this, &rotSetupForm::simCWCCWCmdSelected);
     connect(ui->showCompDialChkBox, &QCheckBox::clicked, this, &rotSetupForm::onCompasDialVisibleChecked);
+    connect(ui->enableKST4Checkbox, &QCheckBox::clicked, this, &rotSetupForm::onEnableKST4CheckboxChecked);
+    connect(ui->kst4UdpNetworkAddress, &QLineEdit::editingFinished, this, &rotSetupForm::onKst4UdpNetworkAddressEdited);
+    connect(ui->kst4UdpPortAddress, &QLineEdit::editingFinished, this, &rotSetupForm::onKst4UdpPortAddressEdited);
+
+
+    connect(ui->sendKST4BearingsCheckBox, &QCheckBox::clicked, this, &rotSetupForm::onSendKST4BearingsCheckBoxChecked);
+    connect(ui->receiveKST4RotateToBearingsCheckBox, &QCheckBox::clicked, this, &rotSetupForm::onReceiveKST4RotateToBearingsCheckBoxChecked);
     connect(ui->showSkyScanChkBox, &QCheckBox::clicked, this, &rotSetupForm::onSkyScanTabVisibleChecked);
 }
+
 
 rotSetupForm::~rotSetupForm()
 {
@@ -578,6 +586,8 @@ void rotSetupForm::setNetPortNum(QString p)
     ui->netPortBox->setText(p);
 }
 
+
+
 /***************************** Poll Interval *************************/
 
 void rotSetupForm::pollIntervalSelected()
@@ -910,6 +920,162 @@ void rotSetupForm::antennaOffSetVisible(bool s)
     ui->offSetLbl->setVisible(s);
     ui->antOffset->setVisible(s);
 }
+
+
+/********************** KST4Contest  UDP Server **************************/
+
+
+void rotSetupForm::onEnableKST4CheckboxChecked(bool selected)
+{
+    Q_UNUSED(selected)
+    bool checked = ui->enableKST4Checkbox->isChecked();
+
+    setKst4UdpItemsVisible(checked);
+
+    if (antennaData->enableKST4UdpRotatorFlag != checked)
+    {
+        antennaData->enableKST4UdpRotatorFlag = checked;
+        checkKST4ChkBox(checked);
+        antennaValueChanged = true;
+
+    }
+}
+
+void rotSetupForm::checkKST4ChkBox(bool checked)
+{
+    ui->enableKST4Checkbox->setCheckState(checked ? Qt::Checked : Qt::Unchecked);
+}
+
+
+void rotSetupForm::onSendKST4BearingsCheckBoxChecked(bool selected)
+{
+    Q_UNUSED(selected)
+    bool checked = ui->sendKST4BearingsCheckBox->isChecked();
+    if (antennaData->sendKST4UdpBearingsFlag != checked)
+    {
+        antennaData->sendKST4UdpBearingsFlag = checked;
+        checkSendKST4BearingsChkBox(checked);
+        antennaValueChanged = true;
+
+    }
+}
+
+void rotSetupForm::checkSendKST4BearingsChkBox(bool checked)
+{
+    ui->sendKST4BearingsCheckBox->setCheckState(checked ? Qt::Checked : Qt::Unchecked);
+}
+
+
+void rotSetupForm::onReceiveKST4RotateToBearingsCheckBoxChecked(bool selected)
+{
+    Q_UNUSED(selected)
+    bool checked = ui->receiveKST4RotateToBearingsCheckBox->isChecked();
+    if (antennaData->receiveKST4UdpRotateToBearingsFlag != checked)
+    {
+        antennaData->sendKST4UdpBearingsFlag = checked;
+        checkReceiveKST4RotateToBearingsChkBox(checked);
+        antennaValueChanged = true;
+
+    }
+}
+
+void rotSetupForm::checkReceiveKST4RotateToBearingsChkBox(bool checked)
+{
+    ui->receiveKST4RotateToBearingsCheckBox->setCheckState(checked ? Qt::Checked : Qt::Unchecked);
+}
+
+
+void rotSetupForm::onKst4UdpNetworkAddressEdited()
+{
+
+
+    QString savedAddress = antennaData->kst4UdpNetworkAddress;
+    bool addressChanged = false;
+
+    bool addressOk = processNetAddress(ui->kst4UdpNetworkAddress, savedAddress, addressChanged);
+
+    if (addressChanged)
+    {
+        if (addressOk)
+        {
+            antennaData->kst4UdpNetworkAddress = ui->kst4UdpNetworkAddress->text().trimmed();
+            antennaValueChanged = true;
+        }
+        else
+        {
+            QMessageBox messageBox;
+            QString msg = tr("Invalid KST4 Network Address %1").arg( ui->kst4UdpNetworkAddress->text());
+            messageBox.critical(this, tr("KST4 Network Address Entry Error"), msg);
+            ui->kst4UdpNetworkAddress->setFocus();
+        }
+    }
+
+
+}
+
+QString rotSetupForm::getKST4UpdNetAddress()
+{
+    return ui->kst4UdpNetworkAddress->text();
+}
+
+void rotSetupForm::setKST4UpdNetAddress(QString netAdd)
+{
+    ui->kst4UdpNetworkAddress->setText(netAdd);
+}
+
+
+void rotSetupForm::onKst4UdpPortAddressEdited()
+{
+    if (antennaData->kst4UdpPortNumber != ui->kst4UdpPortAddress->text())
+    {
+        if (ui->kst4UdpPortAddress->text().toInt() >= 1 && ui->kst4UdpPortAddress->text().toInt() <= 65535)
+        {
+            antennaData->kst4UdpPortNumber = ui->kst4UdpPortAddress->text();
+            antennaValueChanged = true;
+        }
+        else
+        {
+            QMessageBox messageBox;
+            QString msg = tr("Invalid KST4 Network Port Number %1").arg( ui->kst4UdpPortAddress->text());
+            messageBox.critical(this, tr("KST4 Network Port Number out of range"), msg);
+            ui->kst4UdpPortAddress->setFocus();
+        }
+
+    }
+
+}
+
+QString rotSetupForm::getKST4NetPortNum()
+{
+    return ui->kst4UdpPortAddress->text();
+}
+
+void rotSetupForm::setKST4NetPortNum(QString p)
+{
+    ui->kst4UdpPortAddress->setText(p);
+}
+
+
+
+
+
+
+
+
+
+
+void rotSetupForm::setKst4UdpItemsVisible(bool visible)
+{
+    ui->kst4UdpNetworkAddress->setVisible(visible);
+    ui->kst4UdpNetworkAddressLabel->setVisible(visible);
+    ui->kst4UdpPortAddress->setVisible(visible);
+    ui->kst4UdpPortAddressLabel->setVisible(visible);
+    ui->sendKST4BearingsCheckBox->setVisible(visible);
+    ui->receiveKST4RotateToBearingsCheckBox->setVisible(visible);
+
+}
+
+
 
 /*********************** Compass Dial Visible *************************/
 

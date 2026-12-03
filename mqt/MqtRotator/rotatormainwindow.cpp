@@ -203,17 +203,7 @@ RotatorMainWindow::RotatorMainWindow(QWidget *parent) :
 
     }
 
-    rotatorUdpServer = new RotatorUdpServer(this);
-    rotatorUdpServer->enableTraceComms(traceCommsFlag);
-    connect(rotatorUdpServer, &RotatorUdpServer::bearingRequested, this, [this](int bearing) {
-        if (closeApp || skyScanActive || rotErrorFlag || !rotator || !rotator->getRotConnected())
-            return;
 
-        ui->bearingEdit->setText(QString::number(bearing));
-        rotateTo(bearing);
-    });
-    rotatorUdpServer->setAllowExternalControl(true);
-    rotatorUdpServer->startServer(12000);
 
     if (hamlibOk)
     {
@@ -569,7 +559,6 @@ int RotatorMainWindow::openRotator()
     dumpRotatorToTraceLog();
 
     connect(rotator, &RotatorBase::bearing_updated, this, &RotatorMainWindow::displayBearing);
-    connect(rotator, &RotatorBase::bearing_updated, rotatorUdpServer, &RotatorUdpServer::updateBearing);
     connect(rotator, &RotatorBase::traceCommsMsg, this, &RotatorMainWindow::logMessage);
     connect(rotator, &RotatorBase::bearing_updated, this, &RotatorMainWindow::checkMoving);
     connect(rotator, &RotatorBase::bearing_updated, rotlog, &RotatorLog::saveBearingLog);
@@ -664,8 +653,6 @@ void RotatorMainWindow::closeRotator()
     if (rotator)
     {
         disconnect(rotator, &RotatorBase::bearing_updated, this, &RotatorMainWindow::displayBearing);
-        disconnect(rotator, &RotatorBase::bearing_updated, rotatorUdpServer, &RotatorUdpServer::updateBearing);
-        rotatorUdpServer->invalidateBearing();
         disconnect(rotator, &RotatorBase::traceCommsMsg, this, &RotatorMainWindow::logMessage);
         disconnect(rotator, &RotatorBase::bearing_updated, this, &RotatorMainWindow::checkMoving);
         disconnect(rotator, &RotatorBase::bearing_updated, rotlog, &RotatorLog::saveBearingLog);
@@ -683,6 +670,15 @@ void RotatorMainWindow::closeRotator()
         }
 
         closeSkyScan(setupAntenna->currentAntenna.antennaName);
+
+        if (rotatorUdpServer)
+        {
+            disconnect(kst4UdpReceiveBearingConnection);
+            kst4UdpReceiveBearingConnection = {};
+            disconnect(rotator, &RotatorBase::bearing_updated, rotatorUdpServer, &RotatorUdpServer::updateBearing);
+            rotatorUdpServer->invalidateBearing();
+            delete rotatorUdpServer;
+        }
 
         if (rotator->getRotConnected())
         {
@@ -1302,6 +1298,59 @@ void RotatorMainWindow::upDateAntenna()
             {
                 supportStopCommandFlag = false;
                 ui->stopButton->setVisible(false);
+            }
+
+            if (setupAntenna->currentAntenna.enableKST4UdpRotatorFlag)
+            {
+                trace(QStringLiteral("KST4 Udp Server Enabled"));
+
+                QHostAddress netAdress;
+                bool netAdressOk = false;
+                if (setupAntenna->currentAntenna.kst4UdpNetworkAddress.isEmpty())
+                {
+
+                    netAdress = QHostAddress::LocalHost;
+                    netAdressOk = true;
+                }
+                else
+                {
+                    if (netAdress.setAddress(setupAntenna->currentAntenna.kst4UdpNetworkAddress))
+                    {
+                        netAdressOk = true;
+                    }
+                }
+
+                if (netAdressOk && !setupAntenna->currentAntenna.kst4UdpPortNumber.isEmpty())
+                {
+                    trace(QString("Udp4 Network Address %1 and Port Address %2 Ok").arg(netAdress.toString()).arg(setupAntenna->currentAntenna.kst4UdpPortNumber));
+                    rotatorUdpServer = new RotatorUdpServer(this);
+
+
+                    rotatorUdpServer->enableTraceComms(traceCommsFlag);
+                    rotatorUdpServer->enableSendBearingToKST4(setupAntenna->currentAntenna.sendKST4UdpBearingsFlag);
+                    rotatorUdpServer->setAllowExternalControl(true);
+
+                    connect(rotator, &RotatorBase::bearing_updated, rotatorUdpServer, &RotatorUdpServer::updateBearing);
+
+                    kst4UdpReceiveBearingConnection = connect(rotatorUdpServer, &RotatorUdpServer::bearingRequested, this, [this](int bearing) {
+                        if (closeApp || skyScanActive || rotErrorFlag || !rotator || !rotator->getRotConnected())
+                            return;
+
+                        ui->bearingEdit->setText(QString::number(bearing));
+                        rotateTo(bearing);
+                    });
+
+
+                    rotatorUdpServer->startServer(setupAntenna->currentAntenna.kst4UdpPortNumber.toInt(), netAdress);
+                }
+                else
+                {
+                    trace(QString("kst4 Udp Server error with Network Address %1 or Port Address %2").arg(netAdress.toString()).arg(setupAntenna->currentAntenna.kst4UdpPortNumber));
+
+                }
+
+
+
             }
 
 
@@ -2857,6 +2906,11 @@ void RotatorMainWindow::aboutRotatorConfig()
         msg.append(tr("Rotator Polltime = %1\n").arg(setupAntenna->currentAntenna.pollInterval));
         msg.append(tr("Tracelog = %1\n").arg(ui->traceDataComms->isChecked() ? "True" : "False"));
 
+        msg.append(tr("KST4 Udp Server Enabled = %1\n").arg(setupAntenna->currentAntenna.enableKST4UdpRotatorFlag ? "True" : "False"));
+        msg.append(tr("KST4 Udp Server, Send Bearing = %1\n").arg(setupAntenna->currentAntenna.sendKST4UdpBearingsFlag ? "True" : "False"));
+        msg.append(tr("KST4 Udp Server, Receive Rotate to Bearing = %1\n").arg(setupAntenna->currentAntenna.receiveKST4UdpRotateToBearingsFlag ? "True" : "False"));
+        msg.append(tr("KST4 Udp Server Network Address = %1\n").arg(setupAntenna->currentAntenna.kst4UdpNetworkAddress));
+        msg.append(tr("KST4 Udp Server Port Address = %1\n").arg(setupAntenna->currentAntenna.kst4UdpPortNumber));
 
     }
     else
@@ -2931,8 +2985,11 @@ void RotatorMainWindow::dumpRotatorToTraceLog()
         trace(QString("Simulate CW and CCW Commands selected = %1").arg(setupAntenna->currentAntenna.simCwCcwCmd ? "True" : "False"));
         trace(QString("Rotator Polltime = %1").arg(setupAntenna->currentAntenna.pollInterval));
         trace(QString("Tracelog = %1").arg(ui->traceDataComms->isChecked() ? "True" : "False"));
-
-
+        trace(QString("KST4 Udp Server Enabled = %1").arg(setupAntenna->currentAntenna.enableKST4UdpRotatorFlag ? "True" : "False"));
+        trace(QString("KST4 Udp Server, Send Bearing = %1").arg(setupAntenna->currentAntenna.sendKST4UdpBearingsFlag ? "True" : "False"));
+        trace(QString("KST4 Udp Server, Receive Rotate to Bearing = %1").arg(setupAntenna->currentAntenna.receiveKST4UdpRotateToBearingsFlag ? "True" : "False"));
+        trace(QString("KST4 Udp Server Network Address = %1").arg(setupAntenna->currentAntenna.kst4UdpNetworkAddress));
+        trace(QString("KST4 Udp Server Port Address = %1").arg(setupAntenna->currentAntenna.kst4UdpPortNumber));
     }
     else
     {

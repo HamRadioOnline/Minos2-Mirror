@@ -282,6 +282,11 @@ public:
       dest.antennaOffset = srce->antennaOffset;
       dest.moving = srce->moving;
       dest.showCompassDialFlag = srce->showCompassDialFlag;
+      dest.enableKST4UdpRotatorFlag = srce->enableKST4UdpRotatorFlag;
+      dest.sendKST4UdpBearingsFlag = srce->sendKST4UdpBearingsFlag;
+      dest.receiveKST4UdpRotateToBearingsFlag = srce->receiveKST4UdpRotateToBearingsFlag;
+      dest.kst4UdpNetworkAddress = srce->kst4UdpNetworkAddress;
+      dest.kst4UdpPortNumber = srce->kst4UdpPortNumber;
       dest.showSkyScanFlag = srce->showSkyScanFlag;
       dest.portType = srce->portType;
       dest.advancedCommsFlag = srce->advancedCommsFlag;
@@ -331,6 +336,11 @@ public:
   bool moving = false;
   bool showCompassDialFlag = true;
   bool showSkyScanFlag = false;
+  bool enableKST4UdpRotatorFlag = false;
+  bool sendKST4UdpBearingsFlag = false;
+  bool receiveKST4UdpRotateToBearingsFlag =false;
+  QString kst4UdpNetworkAddress;
+  QString kst4UdpPortNumber;
   int portType = 0;
   bool advancedCommsFlag = false ;
   QString networkAdd;

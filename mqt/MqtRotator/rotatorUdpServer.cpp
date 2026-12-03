@@ -57,6 +57,11 @@ void RotatorUdpServer::enableTraceComms(bool enable)
     traceComms = enable;
 }
 
+void RotatorUdpServer::enableSendBearingToKST4(bool enabled)
+{
+    enableSendBearingToKST4Flag = enabled;
+}
+
 QString RotatorUdpServer::errorString() const
 {
     return udpSocket->errorString();
