@@ -140,7 +140,10 @@ SOURCES += \
     bandmapcallsignmarker.cpp \
     bandmapfreqdial.cpp	\
     bandmapview.cpp \
-    Clusterbandmapconfigure.cpp
+    Clusterbandmapconfigure.cpp \
+    wsjtxdecodesframe.cpp \
+    wsjtxhvdecodesframe.cpp \
+    wsjtxhvdecodesmodel.cpp
 
 
 
@@ -244,7 +247,10 @@ HEADERS  += \
     bandmapcallsignmarker.h \
     bandmapfreqdial.h	\
     bandmapview.h \
-    Clusterbandmapconfigure.h
+    Clusterbandmapconfigure.h \
+    wsjtxdecodesframe.h \
+    wsjtxhvdecodesframe.h \
+    wsjtxhvdecodesmodel.h
 
 FORMS    += \
     BandsSelect.ui \
@@ -309,7 +315,9 @@ FORMS    += \
     txvmbuttonsframe.ui \
     txvminternalbuttondialog.ui \
     txvmrigbuttondialog.ui \
-    txvmrigsetupdialog.ui
+    txvmrigsetupdialog.ui \
+    wsjtxdecodesframe.ui \
+    wsjtxhvdecodesframe.ui
 
 DISTFILES += \
     AndroidTemplate/AndroidManifest.xml \

@@ -78,6 +78,7 @@ public:
     void setContest(BaseContestLog *c);
     SpecialOperatingActivity curOpMode = NONE;
 
+    WsjtxDecode decoder;
     QVector<decodeMessage> messages;
     int decodeStartSize = 0;
 
@@ -85,10 +86,8 @@ private:
     Ui::WsjtxFrame *ui;
     TSingleLogFrame *tslf = nullptr;
     BaseContestLog *ct = nullptr;
-    DecodesModel * decodes_model_ = nullptr;
     bool fast_mode_ = false;
     QString id_;
-    QSharedPointer<HtmlDelegate> delegate;
     bool showTest = false;
     bool inDecode = false;
     int lastcol = 0;
@@ -105,8 +104,6 @@ private:
 
     QString dxCall;
 
-    WsjtxDecode decoder;
-
     qint8 special_op_mode;
 
     QFile alltxt;
@@ -119,20 +116,11 @@ private:
     QTimer *replayTimer = nullptr;
     bool replayEnabled = false;
 
-    bool firstRestoreDone = false;
-    QMenu columnsMenu;
-    bool inRestoreColumns = false;
-
-    void restoreWSJTXTableColumns();
-    void saveWSJTXTableColumns();
-
     void restoreSplitters();
     
     decodeMessage *parse_tx_message(QString atline, bool fromScrape);
 
-    void reply(decodeMessage &dc);
-
-    void process_decodes(bool);
+    void process_decodes();
 public slots:
     void add_client (QString const& id, QString const& version, QString const& revision);
 
@@ -156,9 +144,6 @@ public slots:
                        const QString &mode, const QString &message, bool low_confidence, bool off_air);
     void decodes_cleared (QString const& client_id);
 
-   void do_reply (QModelIndex source);
-
-
 signals:
     void do_free_text (QString const& id, QString const& text, bool);
     void location (QString const& id, QString const& text);
@@ -173,18 +158,8 @@ private slots:
     void on_halt_tx_button__clicked();
     void on_auto_off_button__clicked();
     void on_doSplitterChanges(BaseContestLog *b);
-    void on_decodes_table_view__clicked(const QModelIndex &index);
     void on_replayButton_clicked();
     void doReplayTimer();
 
-    void on_sectionResized(int, int , int);
-    void ondecodes_table_view__customContextMenuRequested(const QPoint &pos);
-    void ondecodes_table_view__sectionMoved(int, int, int);
-
-    void viewColumn();
-
-    void on_doColumnChanges(BaseContestLog *b);
-    void on_AfterLogContact(BaseContestLog *c);
 };
-
 #endif // WSJTXFRAME_H

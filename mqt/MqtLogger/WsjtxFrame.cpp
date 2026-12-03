@@ -1,7 +1,6 @@
 #include <QFileDialog>
 #include <QListWidget>
 
-#include "AppStartup.h"
 #include "regsettings.h"
 #include "ContestApp.h"
 #include "LoggerContest.h"
@@ -11,7 +10,6 @@
 #include "fileutils.h"
 #include "tlogcontainer.h"
 #include "tsinglelogframe.h"
-#include "htmldelegate.h"
 #include "cutils.h"
 #include "BandList.h"
 #include "MTrace.h"
@@ -22,66 +20,21 @@
 #include "WsjtxFrame.h"
 #include "ui_WsjtxFrame.h"
 
-static void wtrace(QString m)
-{
-    // at some point we want to filter the tracing
-    trace(m);
-}
 WsjtxFrame::WsjtxFrame(TSingleLogFrame *parent) :
     MinosPanel(parent)
     , ui(new Ui::WsjtxFrame)
     , tslf(parent)
-  , decodes_model_ {new DecodesModel()}
 {
     ui->setupUi(this);
-    ui->decodes_table_view_->horizontalHeader()->setContextMenuPolicy( Qt::CustomContextMenu );
-    ui->decodes_table_view_->horizontalHeader()->setSectionsMovable(true);
-    connect( ui->decodes_table_view_->horizontalHeader(), &QHeaderView::customContextMenuRequested, this, &WsjtxFrame::ondecodes_table_view__customContextMenuRequested );
 
-    ui->splitter->setStretchFactor(0, 10);
+    ui->decodesFrame->initialise(this);
+    ui->HVFrame->initialise(this);
+
     ui->splitter->setStretchFactor(1, 1);
     remove_client(QString());    // kill off the ratshit
     TContestApp::getContestApp() ->loggerBundle.getBoolProfile( elpWSJTX1TestEnabled, showTest );
     ui->testButton->setVisible(showTest);
     ui->replayButton->setVisible(showTest);
-
-    int lcf;
-    TContestApp::getContestApp() ->getIntDisplayProfile(edpListCompression, lcf);
-    delegate = QSharedPointer<HtmlDelegate> (new HtmlDelegate("WsjtxFrame", 1.0, lcf/100.0, this));
-    ui->decodes_table_view_->setItemDelegate( delegate.data());
-
-
-    QSize ms = delegate->docSize("XX");
-    ui->decodes_table_view_->verticalHeader()->setDefaultSectionSize(ms.height() *5/4);
-    ui->decodes_table_view_->verticalHeader()->setMinimumSectionSize(10);
-
-    ui->decodes_table_view_->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
-
-    ui->decodes_table_view_->horizontalHeader ()->setStretchLastSection (true);
-    ui->decodes_table_view_->verticalHeader()->setMinimumSectionSize(1);
-
-    ui->decodes_table_view_->horizontalHeader()->setSectionResizeMode(QHeaderView::Interactive);
-    decodes_model_->delegate = delegate;
-    decodes_model_->messages = &messages;
-
-//    enum DecodeColumns
-//    {
-//        dcId,
-//        dcTime, dcSnr, dcDT, dcDF, dcMd, dcConfidence, dcLive,
-//        dcSeq, dcPoints, dcBearing, dcDistance,
-//        dcFromCall, dcFromGrid, dcToCall, dcToGrid,
-//        dcBest,
-//        dcMessage, dcMaxVal
-//    };
-
-    ui->decodes_table_view_->setModel (decodes_model_);
-    ui->decodes_table_view_->verticalHeader ()->hide ();
-
-    ui->decodes_table_view_->hideColumn (dcId);
-    ui->decodes_table_view_->hideColumn (dcMd);
-    ui->decodes_table_view_->hideColumn (dcConfidence);
-    ui->decodes_table_view_->hideColumn (dcLive);
-    ui->decodes_table_view_->hideColumn (dcSeq);
 
     connect (WsjtxServer::getWsjtxServer(), &WsjtxServer::do_log_ADIF, this, &WsjtxFrame::log_ADIF);
     connect (WsjtxServer::getWsjtxServer(), &WsjtxServer::do_add_client, this, &WsjtxFrame::add_client);
@@ -90,21 +43,6 @@ WsjtxFrame::WsjtxFrame(TSingleLogFrame *parent) :
     connect (WsjtxServer::getWsjtxServer(), &WsjtxServer::do_decode_added, this, &WsjtxFrame::decode_added, Qt::QueuedConnection);
     connect (WsjtxServer::getWsjtxServer(), &WsjtxServer::do_decodes_cleared, this, &WsjtxFrame::decodes_cleared);//
     connect (WsjtxServer::getWsjtxServer(), &WsjtxServer::do_update_status, this, &WsjtxFrame::update_status);
-
-    // this to change - get the item, and use the message decode data
-    connect (ui->decodes_table_view_, &QTableView::doubleClicked, this, &WsjtxFrame::do_reply);
-
-
-    createColumnsMenu(columnsMenu, decodes_model_, this,
-              [=]{
-                    viewColumn();
-              });
-
-    connect( ui->decodes_table_view_->horizontalHeader(), &QHeaderView::sectionMoved,
-             this, &WsjtxFrame::ondecodes_table_view__sectionMoved);
-    connect( ui->decodes_table_view_->horizontalHeader(), &QHeaderView::sectionResized,
-             this, &WsjtxFrame::on_sectionResized);
-    connect(&MinosLoggerEvents::mle, &MinosLoggerEvents::doColumnChanges, this, &WsjtxFrame::on_doColumnChanges);
 
     restoreSplitters();
     connect(&MinosLoggerEvents::mle, &MinosLoggerEvents::doSplitterChanges, this, &WsjtxFrame::on_doSplitterChanges);
@@ -115,26 +53,24 @@ WsjtxFrame::WsjtxFrame(TSingleLogFrame *parent) :
     int cmr = 2;
     int cmb = 0;
 
+    adjustMargins(ui->decodeTabs->layout(), ls, cml, cmt, cmr, cmb);
     adjustMargins(ui->wframe->layout(), ls, cml, cmt, cmr, cmb);
     removeFrameBoxes(ui->wframe->layout());
-    connect(&MinosLoggerEvents::mle, &MinosLoggerEvents::AfterLogContact, this, &WsjtxFrame::on_AfterLogContact, Qt::QueuedConnection);
-
+    ui->decodeTabs->setCurrentIndex(0);
 }
 WsjtxFrame::~WsjtxFrame()
 {
     delete ui;
-    delete decodes_model_;
 }
 void WsjtxFrame::on_halt_tx_button__clicked()
 {
-    wtrace("WsjtxFrame::on_halt_tx_button__clicked do_halt_tx");
-    //ui->replyto_label->setText("");
+    trace("WsjtxFrame::on_halt_tx_button__clicked do_halt_tx");
     WsjtxServer::getWsjtxServer()->do_halt_tx(id_, false);
 }
 
 void WsjtxFrame::on_auto_off_button__clicked()
 {
-    wtrace("WsjtxFrame::on_auto_off_button__clicked disable tx clicked");
+    trace("WsjtxFrame::on_auto_off_button__clicked disable tx clicked");
     WsjtxServer::getWsjtxServer()->do_halt_tx(id_, true);
 }
 void WsjtxFrame::on_clearDecodesButton_clicked()
@@ -148,14 +84,8 @@ void WsjtxFrame::on_clearLocalDecodesButton_clicked()
 void WsjtxFrame::setContest(BaseContestLog *c)
 {
     ct = c;
-    restoreWSJTXTableColumns();
-}
-void WsjtxFrame::on_AfterLogContact(BaseContestLog *c)
-{
-    if (c && ct == c)
-    {
-        ui->decodes_table_view_->repaint();
-    }
+    ui->decodesFrame->restoreWSJTXTableColumns();
+    ui->HVFrame->restoreWSJTXTableColumns();
 }
 //void WsjtxFrame::log_qso (QString const& /*id*/, QDateTime time_off, QString const& dx_call
 //                                           , QString const& dx_grid, Frequency dial_frequency, QString const& mode
@@ -197,7 +127,7 @@ void WsjtxFrame::log_ADIF(QString const& id, QByteArray const& ADIF)
     if (ct->isReadOnly())
         return;
 
-    wtrace("WsjtxFrame::log_ADIF " + QString(ADIF));
+    trace("WsjtxFrame::log_ADIF " + QString(ADIF));
 
     int spoint = ct->ctList.count();
 
@@ -205,7 +135,7 @@ void WsjtxFrame::log_ADIF(QString const& id, QByteArray const& ADIF)
     if (! ADIFImport::doImportADIFString(dynamic_cast<LoggerContestLog *>(ct),  ADIF ))
     {
         // failure may be because frequency or time don't match
-        wtrace( "WsjtxFrame::log_ADIF Failed to append ADIF from " + id );
+        trace( "WsjtxFrame::log_ADIF Failed to append ADIF from " + id );
         return;
     }
     QSharedPointer<BaseContact> bct;
@@ -219,7 +149,7 @@ void WsjtxFrame::log_ADIF(QString const& id, QByteArray const& ADIF)
             Callsign cs = bct->cs;
             const Locator loc = WsjtGetCallLoc(cs);
             bct->loc = loc;
-            wtrace(QString("WsjtxFrame::log_ADIF loc for %1 is empty; filling in with %2").arg(cs.getFullCall(), loc.getLoc()));
+            trace(QString("WsjtxFrame::log_ADIF loc for %1 is empty; filling in with %2").arg(cs.getFullCall(), loc.getLoc()));
         }
         bct->commonSave(bct);
     }
@@ -231,10 +161,10 @@ void WsjtxFrame::log_ADIF(QString const& id, QByteArray const& ADIF)
         MinosLoggerEvents::SendAfterLogContact(ct, bct); // after ADIF logged "last contact"
     }
 
-    TSingleLogFrame * tslf = LogContainer ->findContest( ct );
+    TSingleLogFrame * ctslf = LogContainer ->findContest( ct );
 
-    tslf->updateTrees();    // (log_ADIF complete redraw of QSO model...
-    tslf->startNextEntry();       // log_ADIF
+    ctslf->updateTrees();    // (log_ADIF complete redraw of QSO model...
+    ctslf->startNextEntry();       // log_ADIF
 }
 void WsjtxFrame::add_client (QString const& id, QString const& /*version*/, QString const& /*revision*/)
 {
@@ -256,18 +186,19 @@ void WsjtxFrame::remove_client (QString const& /*id*/)
     ui->bandErrorLabel->clear();
     id_.clear();
 }
-void WsjtxFrame::process_decodes(bool /*freeStanding*/)
+void WsjtxFrame::process_decodes()
 {
     if (!bandOK)
     {
-        wtrace(QString("WsjtxFrame::process_decodes band not OK"));
+        trace(QString("WsjtxFrame::process_decodes band not OK"));
         return;
     }
-    ui->decodes_table_view_->scrollToBottom ();
+    ui->decodesFrame->scrollToBottom ();
+    ui->HVFrame->scrollToBottom ();
 }
 decodeMessage *WsjtxFrame::parse_tx_message(QString atline, bool fromScrape)
 {
-    wtrace("In WsjtxFrame::parse_tx_message");
+    trace("In WsjtxFrame::parse_tx_message");
     // 200425_110345    50.313 Tx FT8      0  0.0 1500 CQ G0GJV IO91
 
     // 200424_160138     7.048 Rx FT4    -10  0.0  817 CQ YO4NF KN44
@@ -322,7 +253,7 @@ decodeMessage *WsjtxFrame::parse_tx_message(QString atline, bool fromScrape)
                                     , delta_frequency, mode
                                     , message, low_confidence, true);
 
-    wtrace(QString("WsjtxFrame::scrapeAllTxt - time %1 stage %2 %3")
+    trace(QString("WsjtxFrame::scrapeAllTxt - time %1 stage %2 %3")
           .arg(time.toString("HH:mm:ss"), dc.getMStage(), atline));
 
     currTxStage = dc.mstage;
@@ -400,7 +331,7 @@ void WsjtxFrame::update_status (QString const& id, Frequency f, QString const& m
 
     if (!bandOK)
     {
-        wtrace(QString("WsjtxFrame::update_status: band not OK, freq is %1").arg(Frequency(df).traceStr()));
+        trace(QString("WsjtxFrame::update_status: band not OK, freq is %1").arg(Frequency(df).traceStr()));
         // don't continue
         return;
     }
@@ -410,9 +341,9 @@ void WsjtxFrame::update_status (QString const& id, Frequency f, QString const& m
         QString mess = tr("Call/grid does not match contest (%1/%2 %3/%4")
                            .arg(de_call, de_grid, ct->mycall.getFullCall(), ct->myloc.getLoc());
         ui->bandErrorLabel->setText(HtmlFontColour(Qt::red) + mess);
-        wtrace(mess);
+        trace(mess);
     }
-    wtrace(QString("WsjtxFrame::update_status dx_call %1 dx_grid %2 transmitting %3 decoding %4 tx_enabled %5 tx_message %6")
+    trace(QString("WsjtxFrame::update_status dx_call %1 dx_grid %2 transmitting %3 decoding %4 tx_enabled %5 tx_message %6")
               .arg(dx_call, dx_grid).arg(transmitting).arg(decoding).arg(tx_enabled).arg(tx_message));
 
 
@@ -433,7 +364,7 @@ void WsjtxFrame::update_status (QString const& id, Frequency f, QString const& m
                                         , 0, mode
                                         , tx_message, false, true);
 
-        wtrace(QString("WsjtxFrame::update_status, decode TX message - stage %1, %2")
+        trace(QString("WsjtxFrame::update_status, decode TX message - stage %1, %2")
               .arg(dc.getMStage(), tx_message));
 
         currTxStage = dc.mstage;
@@ -442,8 +373,10 @@ void WsjtxFrame::update_status (QString const& id, Frequency f, QString const& m
 
         lastTx =  &messages.last();
 
-        decodes_model_->add_decode ();
-        ui->decodes_table_view_->scrollToBottom ();
+        ui->decodesFrame->decodes_model_->add_decode ();
+        ui->HVFrame->decodes_model_->add_decode ();
+        ui->decodesFrame->scrollToBottom ();
+        ui->HVFrame->scrollToBottom ();
 
         // IF transmitting (we are)
         // send toCall to logger so it can placeholder it
@@ -480,14 +413,14 @@ void WsjtxFrame::update_status (QString const& id, Frequency f, QString const& m
             // CQ DX K1ABC FN42
             // CQ TEST G4ABC/P IO91
 
-            wtrace("WsjtxFrame::update_status Transition to NoQSOCallingCQ");
+            trace("WsjtxFrame::update_status Transition to NoQSOCallingCQ");
             break;
         case ems73:
             // after this may still get far end RRR or RR73
             // repliable to "from"
             // K1ABC G0XYZ 73
             // G4ABC/P PA9XYZ 73
-            wtrace("WsjtxFrame::update_status ems73 Transition to NoQSOWaiting");
+            trace("WsjtxFrame::update_status ems73 Transition to NoQSOWaiting");
             break;
         case emsFree:
             // no calls involved
@@ -498,7 +431,7 @@ void WsjtxFrame::update_status (QString const& id, Frequency f, QString const& m
             // K1ABC G0XYZ IO91
             // G4ABC/P PA9XYZ JO22
             callingCall = dx_call;
-            wtrace("WsjtxFrame::update_status Transition to NoQSOCallingThem");
+            trace("WsjtxFrame::update_status Transition to NoQSOCallingThem");
             break;
 
         case emsDb:
@@ -507,7 +440,7 @@ void WsjtxFrame::update_status (QString const& id, Frequency f, QString const& m
             //G0XYZ K1ABC –19
             //PA9XYZ 590003 IO91NP
             //qsoState = NoQSOCallingThem;
-            wtrace("WsjtxFrame::update_status Transition to NoQSOCallingThem");
+            trace("WsjtxFrame::update_status Transition to NoQSOCallingThem");
             workingCall = dx_call;
             break;
         case emsRplusDb:
@@ -525,10 +458,10 @@ void WsjtxFrame::update_status (QString const& id, Frequency f, QString const& m
             // G0XYZ K1ABC RR73
             // PA9XYZ G4ABC/P RR73
             workingCall = dx_call;
-            wtrace("WsjtxFrame::update_status emsRRR Transition to NoQSOWaiting");
+            trace("WsjtxFrame::update_status emsRRR Transition to NoQSOWaiting");
             break;
         }
-        wtrace(QString("WsjtxFrame::update_status last tx stage %1 calling <%2> working <%3>").arg(lastTx->getMStage(), callingCall, workingCall));
+        trace(QString("WsjtxFrame::update_status last tx stage %1 calling <%2> working <%3>").arg(lastTx->getMStage(), callingCall, workingCall));
     }
 
     QColor fcolour = Qt::black;
@@ -560,8 +493,10 @@ void WsjtxFrame::update_status (QString const& id, Frequency f, QString const& m
 
     fast_mode_ = fast_mode;
     decoder.setMyCallGrid(de_call, de_grid);
-    decodes_model_->de_call (de_call);
-    decodes_model_->rx_df (rx_df);
+    ui->decodesFrame->decodes_model_->de_call (de_call);
+    ui->HVFrame->decodes_model_->de_call (de_call);
+    ui->decodesFrame->decodes_model_->rx_df (rx_df);
+    ui->HVFrame->decodes_model_->rx_df (rx_df);
     ui->de_label_->setText (de_call.size () >= 0 ? QString {"DE: %1%2"}.arg (de_call,
                                                    de_grid.size () ? '(' + de_grid + ')' : QString {}) : QString {});
 
@@ -599,8 +534,8 @@ void WsjtxFrame::update_status (QString const& id, Frequency f, QString const& m
 
         inDecode = false;
 
-        wtrace("WsjtxFrame::update_status process_decodes as leaving inDecode");
-        process_decodes(false);
+        trace("WsjtxFrame::update_status process_decodes as leaving inDecode");
+        process_decodes();
     }
 }
 
@@ -634,7 +569,7 @@ void WsjtxFrame::decode_added (bool is_new, QString const& id, QTime time
     // need to make use of the decode data stack, both here and in ::data
     if (!is_new)
     {
-        wtrace(QString("WsjtxFrame::decode_added - %1 old message %2").arg(time.toString("HH:mm:ss"), message));
+        trace(QString("WsjtxFrame::decode_added - %1 old message %2").arg(time.toString("HH:mm:ss"), message));
         int target_row {-1};
         for (int row = 0; row < messages.size(); ++row)
         {
@@ -667,17 +602,18 @@ void WsjtxFrame::decode_added (bool is_new, QString const& id, QTime time
     }
     else
     {
-        wtrace(QString("WsjtxFrame::decode_added - %1 new message <%2> stage %3 points %4 snr %5").arg(time.toString("HH:mm:ss"), message, dc.getMStage()).arg(dc.points).arg(dc.snr));
+        trace(QString("WsjtxFrame::decode_added - %1 new message <%2> stage %3 points %4 snr %5").arg(time.toString("HH:mm:ss"), message, dc.getMStage()).arg(dc.points).arg(dc.snr));
         messages.push_back(dc);
     }
 
-    decodes_model_->add_decode ();
+    ui->decodesFrame->decodes_model_->add_decode ();
+    ui->HVFrame->decodes_model_->add_decode ();
 
     if (!currentlyDecoding && !currentlyTransmitting && !inDecode && is_new)
     {
         // we can get "free standing" decodes, which we should process for best/auto
-        wtrace("WsjtxFrame::update_status process_decodes as free standing decode");
-        process_decodes(true);
+        trace("WsjtxFrame::update_status process_decodes as free standing decode");
+        process_decodes();
     }
 
 }
@@ -686,25 +622,8 @@ void WsjtxFrame::decodes_cleared (QString const& client_id)
     // don't check for contest - clear is across all contests
 
     id_ = client_id;
-    decodes_model_->clear();
-}
-void WsjtxFrame::reply(decodeMessage &dc)
-{
-    WsjtxServer::getWsjtxServer()->reply(dc.id, dc.time, dc.snr, dc.delta_time, dc.delta_frequency, dc.mode, dc.message, dc.low_confidence,  QApplication::keyboardModifiers () >> 24);
-}
-void WsjtxFrame::do_reply (QModelIndex index)
-{
-    BaseContestLog * cc = MinosParameters::getMinosParameters() ->getCurrentContest();
-    if (ct != cc)
-        return;
-
-    decodeMessage &dc = messages[index.row()];
-
-    wtrace(QString("WsjtxFrame::do_reply on %1").arg(dc.message));
-
-    reply(dc);
-
-
+    ui->decodesFrame->decodes_model_->clear();
+    ui->HVFrame->decodes_model_->clear();
 }
 void WsjtxFrame::on_testButton_clicked()
 {
@@ -801,8 +720,8 @@ void WsjtxFrame::on_testButton_clicked()
             decode_added(true, "test", now, -14, 0, 0, "FT8", "CQ G2FFF IO93", false, true);
             decode_added(true, "test", now, -14, 0, 0, "FT8", "CQ G3FFF IO92", false, true);
 
-            Frequency freq(144174000);
-//            Frequency freq(3570000);
+//            Frequency freq(144174000);
+            Frequency freq(3570000);
 
             update_status ("test", freq, "FT8", "","0", "FT8", false, false, false, 0, 0
                                     , "G0GJV", "IO91", "JO01"
@@ -841,49 +760,6 @@ void WsjtxFrame::on_doSplitterChanges(BaseContestLog *b)
         restoreSplitters();
     }
 }
-void WsjtxFrame::on_decodes_table_view__clicked(const QModelIndex &index)
-{
-    // How do we say "use from call"?
-
-    Callsign call;
-    decodeMessage &dc = messages[index.row()];
-
-    if (index.column() == dcMessage)
-    {
-        switch (dc.mstage)
-        {
-        case emsNone:
-            break;
-        case emsFree:
-            break;
-        default:
-            call = dc.fromCall;
-            break;
-        }
-        if (call == decoder.getMyCall())
-        {
-            call = dc.toCall;
-        }
-    }
-    // BUT we don't show these...
-    else if (index.column() == dcFromCall)
-    {
-        call = dc.fromCall;
-    }
-    else if (index.column() == dcToCall)
-    {
-        call = dc.toCall;
-    }
-    if (!call.getFullCall().isEmpty())
-    {
-        if (call != decoder.getMyCall())
-        {
-            TSingleLogFrame *tslf = LogContainer->getCurrentLogFrame();
-            tslf->transferFromWSJTX(call.getFullCall());
-        }
-    }
-}
-
 void WsjtxFrame::doReplayTimer()
 {
     if ( replayEnabled && fos.isOpen())
@@ -968,61 +844,3 @@ void WsjtxFrame::on_replayButton_clicked()
 
 }
 
-void WsjtxFrame::viewColumn()
-{
-    // a columnsMenu entry has been clicked... action it
-    QAction *act = dynamic_cast<QAction *>(sender());
-    if (act)
-    {
-        int col = act->data().toInt();
-        if (col >= 0)
-        {
-            bool check = act->isChecked();
-            ui->decodes_table_view_->horizontalHeader()->setSectionHidden(col, !check);
-        }
-        else
-        {
-            TSingleLogFrame *tslf = LogContainer->getCurrentLogFrame();
-            QString fname(getDirectoryLocation(dlConfiguration) + "/LoggerTableHeaders.ini");
-            resetHeaderColumns(fname, "WSJTXDecodesTable", tslf->getCurScreenLayout(), ui->decodes_table_view_->horizontalHeader());
-        }
-    }
-    saveWSJTXTableColumns();
-}
-void WsjtxFrame::saveWSJTXTableColumns()
-{
-    if (!inRestoreColumns && firstRestoreDone)
-    {
-        QString fname(getDirectoryLocation(dlConfiguration) + "/LoggerTableHeaders.ini");
-        saveHeaderColumns(fname, "WSJTXDecodesTable", tslf->getCurScreenLayout(), ui->decodes_table_view_->horizontalHeader());
-        MinosLoggerEvents::SendColumnsChanged();
-    }
-}
-void WsjtxFrame::restoreWSJTXTableColumns()
-{
-    inRestoreColumns = true;
-    QString fname(getDirectoryLocation(dlConfiguration) + "/LoggerTableHeaders.ini");
-    restoreHeaderColumns(fname, "WSJTXDecodesTable", tslf->getCurScreenLayout(), ui->decodes_table_view_->horizontalHeader());
-    inRestoreColumns = false;
-    firstRestoreDone = true;
-}
-void WsjtxFrame::ondecodes_table_view__customContextMenuRequested(const QPoint &pos)
-{
-    QPoint globalPos = ui->decodes_table_view_->mapToGlobal( pos );
-    popupColumnsMenu(columnsMenu, globalPos, ui->decodes_table_view_->horizontalHeader());
-}
-void WsjtxFrame::ondecodes_table_view__sectionMoved(int, int, int)
-{
-    saveWSJTXTableColumns();
-}
-void WsjtxFrame::on_sectionResized(int, int , int)
-{
-    saveWSJTXTableColumns();
-}
-void WsjtxFrame::on_doColumnChanges(BaseContestLog * b)
-{
-    if (b == ct)
-    {
-        restoreWSJTXTableColumns();
-    }
-}

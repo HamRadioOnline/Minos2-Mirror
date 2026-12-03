@@ -21,21 +21,25 @@ enum LOGGERPROFILE {
     elpStationFile,
     elpQTHFile,
     elpDigiFunctionKeyFile,
+
+    elpWSJTX1TestEnabled,
+    //elpWSJTX1TestCQ,
+    //elpWSJTX1NonTestCQ,
     elpWSJTXUdpRecEnabled,
     elpWSJTXUdpRecPath,
+
     elpWSJTX1Enabled,
     elpWSJTX1Port,
     elpWSJTX1GroupAddress,
-    elpWSJTX1TestEnabled,
-    elpWSJTX1TestCQ,
-    elpWSJTX1NonTestCQ,
 
     elpWSJTX2Enabled,
     elpWSJTX2Port,
     elpWSJTX2GroupAddress,
+
     elpWSJTX3Enabled,
     elpWSJTX3Port,
     elpWSJTX3GroupAddress,
+
     elpWSJTX4Enabled,
     elpWSJTX4Port,
     elpWSJTX4GroupAddress,
