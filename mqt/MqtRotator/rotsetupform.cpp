@@ -63,6 +63,11 @@ rotSetupForm::rotSetupForm(RotatorFactory* rotFactory_, srotParams* _antennaData
 
     networkDataEntryVisible(false);
 
+    setKst4UdpItemsVisible(false);
+    onReceiveKST4RotateToBearingsCheckBoxChecked(true);
+    checkSendKST4BearingsChkBox(true);
+    checkReceiveKST4RotateToBearingsChkBox(true);
+
     connect(ui->rotatorModelBox, QOverload<int>::of(&QComboBox::activated), this, &rotSetupForm::rotatorModelSelected);
     connect(ui->comPortBox, QOverload<int>::of(&QComboBox::activated), this, &rotSetupForm::comportSelected);
     connect(ui->comSpeedBox, QOverload<int>::of(&QComboBox::activated), this, &rotSetupForm::comDataSpeedSelected);
@@ -86,7 +91,7 @@ rotSetupForm::rotSetupForm(RotatorFactory* rotFactory_, srotParams* _antennaData
     connect(ui->kst4UdpPortAddress, &QLineEdit::editingFinished, this, &rotSetupForm::onKst4UdpPortAddressEdited);
 
 
-    connect(ui->sendKST4BearingsCheckBox, &QCheckBox::clicked, this, &rotSetupForm::onSendKST4BearingsCheckBoxChecked);
+    //connect(ui->sendKST4BearingsCheckBox, &QCheckBox::clicked, this, &rotSetupForm::onSendKST4BearingsCheckBoxChecked);
     connect(ui->receiveKST4RotateToBearingsCheckBox, &QCheckBox::clicked, this, &rotSetupForm::onReceiveKST4RotateToBearingsCheckBoxChecked);
     connect(ui->showSkyScanChkBox, &QCheckBox::clicked, this, &rotSetupForm::onSkyScanTabVisibleChecked);
 }
@@ -523,7 +528,7 @@ void rotSetupForm::comNetAddressSelected()
     QString savedAddress = antennaData->networkAdd;
     bool addressChanged = false;
 
-    bool addressOk = processNetAddress(ui->netAddressBox, savedAddress, addressChanged);
+    bool addressOk = processNetAddress(ui->netAddressBox, savedAddress, addressChanged, true);
 
     if (addressChanged)
     {
@@ -992,7 +997,7 @@ void rotSetupForm::onKst4UdpNetworkAddressEdited()
     QString savedAddress = antennaData->kst4UdpNetworkAddress;
     bool addressChanged = false;
 
-    bool addressOk = processNetAddress(ui->kst4UdpNetworkAddress, savedAddress, addressChanged);
+    bool addressOk = processNetAddress(ui->kst4UdpNetworkAddress, savedAddress, addressChanged, true);
 
     if (addressChanged)
     {
@@ -1070,7 +1075,7 @@ void rotSetupForm::setKst4UdpItemsVisible(bool visible)
     ui->kst4UdpNetworkAddressLabel->setVisible(visible);
     ui->kst4UdpPortAddress->setVisible(visible);
     ui->kst4UdpPortAddressLabel->setVisible(visible);
-    ui->sendKST4BearingsCheckBox->setVisible(visible);
+    ui->sendKST4BearingsCheckBox->setVisible(false);        // probably dont need this switch but will leave for now
     ui->receiveKST4RotateToBearingsCheckBox->setVisible(visible);
 
 }

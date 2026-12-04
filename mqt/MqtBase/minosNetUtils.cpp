@@ -15,16 +15,24 @@ bool isHostLocal(const QString &host)
 
 
 
-bool processNetAddress(QLineEdit* networkAddBox, QString& netAddress, bool& radioValueChanged)
+bool processNetAddress(QLineEdit* networkAddBox, QString& netAddress, bool& radioValueChanged, bool allowEmpty)
 {
     radioValueChanged = false;
+    const QString address = networkAddBox->text().trimmed();
+
+    if (allowEmpty && address.isEmpty())
+    {
+        radioValueChanged = !netAddress.isEmpty();
+        networkAddBox->clear();
+        return true;
+    }
 
     if (networkAddBox->text() != netAddress)
     {
 
         radioValueChanged = true;
 
-        QHostInfo connaddr = QHostInfo::fromName( networkAddBox->text().trimmed() );
+        QHostInfo connaddr = QHostInfo::fromName(address);
 
         if ( connaddr.addresses().contains(QHostInfo::fromName( "127.0.0.1" ).addresses().first() ))
         {

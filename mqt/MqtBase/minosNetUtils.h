@@ -5,6 +5,6 @@
 
 class QLineEdit;
 bool isHostLocal(const QString &host);
-bool processNetAddress(QLineEdit* networkAddBox, QString& netAddress, bool& radioValueChanged);
+bool processNetAddress(QLineEdit* networkAddBox, QString& netAddress, bool& radioValueChanged, bool allowEmpty = false);
 
 #endif // NETUTILS_H

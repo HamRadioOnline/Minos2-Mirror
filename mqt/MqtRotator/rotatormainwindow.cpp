@@ -729,6 +729,10 @@ void RotatorMainWindow::sendAntennaListLogger()
             ants.append(r.toString());
         }
     }
+
+
+    logMessage(QStringLiteral("Send List of Antennas to Logger %1").arg(ants.join(":")));
+
     msg->publishAntennaList(ants.join(":"));
 }
 
@@ -2909,7 +2913,19 @@ void RotatorMainWindow::aboutRotatorConfig()
         msg.append(tr("KST4 Udp Server Enabled = %1\n").arg(setupAntenna->currentAntenna.enableKST4UdpRotatorFlag ? "True" : "False"));
         msg.append(tr("KST4 Udp Server, Send Bearing = %1\n").arg(setupAntenna->currentAntenna.sendKST4UdpBearingsFlag ? "True" : "False"));
         msg.append(tr("KST4 Udp Server, Receive Rotate to Bearing = %1\n").arg(setupAntenna->currentAntenna.receiveKST4UdpRotateToBearingsFlag ? "True" : "False"));
-        msg.append(tr("KST4 Udp Server Network Address = %1\n").arg(setupAntenna->currentAntenna.kst4UdpNetworkAddress));
+
+        QString netAddressStr;
+        netAddressStr.append(setupAntenna->currentAntenna.kst4UdpNetworkAddress);
+
+        if (setupAntenna->currentAntenna.kst4UdpNetworkAddress.isEmpty())
+        {
+            QHostAddress address;
+            address.setAddress(QHostAddress::LocalHost);
+            netAddressStr.clear();
+            netAddressStr.append(tr("Network Address empty use %1").arg(address.toString()));
+        }
+
+        msg.append(tr("KST4 Udp Server Network Address = %1\n").arg(netAddressStr));
         msg.append(tr("KST4 Udp Server Port Address = %1\n").arg(setupAntenna->currentAntenna.kst4UdpPortNumber));
 
     }
@@ -2988,7 +3004,20 @@ void RotatorMainWindow::dumpRotatorToTraceLog()
         trace(QString("KST4 Udp Server Enabled = %1").arg(setupAntenna->currentAntenna.enableKST4UdpRotatorFlag ? "True" : "False"));
         trace(QString("KST4 Udp Server, Send Bearing = %1").arg(setupAntenna->currentAntenna.sendKST4UdpBearingsFlag ? "True" : "False"));
         trace(QString("KST4 Udp Server, Receive Rotate to Bearing = %1").arg(setupAntenna->currentAntenna.receiveKST4UdpRotateToBearingsFlag ? "True" : "False"));
-        trace(QString("KST4 Udp Server Network Address = %1").arg(setupAntenna->currentAntenna.kst4UdpNetworkAddress));
+
+        QString netAddressStr;
+        netAddressStr.append(setupAntenna->currentAntenna.kst4UdpNetworkAddress);
+
+        if (setupAntenna->currentAntenna.kst4UdpNetworkAddress.isEmpty())
+        {
+            QHostAddress address;
+            address.setAddress(QHostAddress::LocalHost);
+            netAddressStr.clear();
+            netAddressStr.append(tr("Network Address empty use %1").arg(address.toString()));
+        }
+
+
+        trace(QString("KST4 Udp Server Network Address = %1").arg(netAddressStr));
         trace(QString("KST4 Udp Server Port Address = %1").arg(setupAntenna->currentAntenna.kst4UdpPortNumber));
     }
     else
