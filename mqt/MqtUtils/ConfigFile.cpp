@@ -103,6 +103,7 @@ bool RunConfigElement::initialise(INIFile &config, QString sect )
     hideApp = config.getPrivateProfileBool(sect, "HideApp", false);
     config.getPrivateProfileString( sect, "RunType",  RunLocal, runType );
     config.getPrivateProfileString( sect, "AppType",  "", appType );
+    appFontSize = config.getPrivateProfileInt(sect, "FontSize", 100);
 
     AppConfigElement ace = MinosConfig::getMinosConfig()->getAppConfigElement(appType);
     appConfigName = ace.name;
@@ -313,7 +314,14 @@ void RunConfigElement::createProcess()
                 else
                     sendCommand("ShowServers");
 
-                QString fontCommand = "Font " + QApplication::font().toString();
+                QFont font = QApplication::font();
+                if (appFontSize != 100)
+                {
+                    int pfontSize = font.pointSize();
+                    int newSize = (pfontSize * appFontSize)/100.0;
+                    font.setPointSize(newSize);
+                }
+                QString fontCommand = "Font " + font.toString();
                 sendCommand(fontCommand);
 
                  MinosConfigEvents::sendStealFocus();
@@ -604,6 +612,7 @@ bool MinosConfig::saveAsJson(QString f)
              c.insert("RemoteApp", j->remoteApp);
              c.insert("RunType", j->runType);
              c.insert("AppType", j->appType);
+             c.insert("FontSize", j->appFontSize);
              c.insert("ShowAdvanced", j->showAdvanced);
              c.insert("Enabled", j->rEnabled);
              c.insert("HideApp", j->hideApp);
@@ -682,6 +691,12 @@ bool MinosConfig::loadJson(QString f)
                         tce->rEnabled = conf.value("Enabled" ).toBool();
                         tce->hideApp = conf.value("HideApp" ).toBool();
                         tce->inferProgram = true;   // NB this is looking at OLD ini file
+                        int temp = conf.value("FontSize").toInt();
+                        if (temp == 0)
+                        {
+                            temp = 100;
+                        }
+                        tce->appFontSize = temp;
 
                         AppConfigElement ace = getAppConfigElement(tce->appType);
                         tce->requiresApps = ace.requiresApps;
@@ -825,6 +840,7 @@ bool AppConfigElement::operator !=(const AppConfigElement &rhs) const
     if (name == rhs.name &&
         appType == rhs.appType &&
         appPath == rhs.appPath &&
+        appFontSize == rhs.appFontSize &&
         requiresApps == rhs.requiresApps &&
         router == rhs.router &&
         localOK == rhs.localOK &&
@@ -980,6 +996,7 @@ JSON
                  */
                 QString Name = v.value( "Name").toString();
                 QString Path = v.value( "Path").toString();
+                int fontSize = v.value( "FontSize").toInt(100);
                 bool Enabled = v.value( "Enabled").toBool();
                 QString Requires = v.value( "Requires").toString();
                 bool Server = v.value( "Server").toBool();
@@ -1021,6 +1038,7 @@ JSON
                         ac.appPath = QCoreApplication::applicationDirPath()+"/../Resources/"+ac.appPath;
                     }
 #endif
+                    ac.appFontSize = fontSize;
                     ac.router = Server;
                     ac.defaultHide = HideApp;
 

@@ -12,6 +12,7 @@
 #include <QDir>
 #include <QDirIterator>
 #include <QStyle>
+#include <QFontDialog>
 #ifdef Q_OS_WIN
 #include <windows.h>
 #endif
@@ -30,6 +31,7 @@
 
 #include "AppStartup.h"
 #include "frequency.h"
+#include "MShowMessageDlg.h"
 
 AppStart appStart;
 
@@ -812,4 +814,31 @@ void AppStart::emitFontChanged()
 void AppStart::emitListCompressionChanged(qreal hmult)
 {
     emit listCompressionChanged(hmult);
+}
+bool AppStart::chooseFont(QWidget *parent, bool doChange)
+{
+    QString qpa = qgetenv("QT_QPA_PLATFORMTHEME");
+    if (qpa.compare("qt5ct", Qt::CaseInsensitive) == 0)
+    {
+        mShowMessage(tr("Font setting will not work while the QT_QPA_PLATFORMTHEME environment variable is set to qt5ct"), parent);
+        RegSettings settings;
+        settings.getSettings().remove( "font");
+        return false;
+    }
+    bool ok;
+    QFont f;
+    QFont nf = QFontDialog::getFont( &ok, f );
+    if (ok && nf != f)
+    {
+        if (doChange)
+        {
+            QApplication::setFont( nf );
+
+            RegSettings settings;
+            settings.getSettings().setValue( "font", parent->font() );
+            emitFontChanged();
+        }
+        return true;
+    }
+    return false;
 }

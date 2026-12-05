@@ -52,6 +52,8 @@ private slots:
 
     void on_showButton_clicked();
 
+    void onResetFontButtonClicked();
+
 public slots:
     void on_CancelButton_clicked();
 

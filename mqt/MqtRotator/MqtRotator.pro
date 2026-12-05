@@ -19,6 +19,7 @@ macx:ICON=../MinosRotator.icns
 SOURCES += \
     hamlibRotcontrol.cpp \
     pstconfigdialog.cpp \
+    rotatorUdpServer.cpp \
     rotatorbase.cpp \
     rotatorfactory.cpp \
     rotcapabilities.cpp \
@@ -36,6 +37,7 @@ SOURCES += \
 HEADERS  += \
     hamlibRotcontrol.h \
     pstconfigdialog.h \
+    rotatorUdpServer.h \
     rotatorbase.h \
     rotatorfactory.h \
     rotcapabilities.h \

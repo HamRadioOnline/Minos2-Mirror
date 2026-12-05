@@ -146,36 +146,13 @@ void MainWindow::ExitActionExecute()
 }
 void MainWindow::FontEditAcceptActionExecute()
 {
-    QString qpa = qgetenv("QT_QPA_PLATFORMTHEME");
-    if (qpa.compare("qt5ct", Qt::CaseInsensitive) == 0)
+    // select font menu action
+    if (appStart.chooseFont(this, true))
     {
-        mShowMessage(tr("Font setting will not work while the QT_QPA_PLATFORMTHEME environment variable is set to qt5ct"), this);
-        RegSettings settings;
-        settings.getSettings().remove( "font");
-    }
-    else
-    {
-        QFont f = font();
-        bool ok;
-        f = QFontDialog::getFont( &ok, f );
-        if (ok)
+        bool routerRunning = checkRouterReady();
+        if (routerRunning)
         {
-            QApplication::setFont( f );
-
-            // for(auto &widget: QApplication::allWidgets() )
-            // {
-            //     widget->setFont(f);
-            //     widget->update();
-            // }
-
-            RegSettings settings;
-            settings.getSettings().setValue( "font", font() );
-
-            bool routerRunning = checkRouterReady();
-            if (routerRunning)
-            {
-                MinosConfig::getMinosConfig() ->bounce();
-            }
+            MinosConfig::getMinosConfig() ->bounce();
         }
     }
 }

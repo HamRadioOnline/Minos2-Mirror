@@ -1,8 +1,6 @@
-#include <QFontDialog>
 #include "regsettings.h"
 #include "AppStartup.h"
 #include "ContestApp.h"
-#include "MShowMessageDlg.h"
 #include "MinosLoggerEvents.h"
 #include "tlogcontainer.h"
 #include "ConfigFile.h"
@@ -300,7 +298,7 @@ void DisplayOptions::finalise()
         doSelectSession = true;
     }
 
-    // f and nf are set by the font choise button
+    // f and nf are set by the font choose button
     if (f != nf)
     {
         doFontChange();
@@ -367,23 +365,12 @@ void DisplayOptions::finalise()
 
 void DisplayOptions::on_FontChangeButton_clicked()
 {
-    QString qpa = qgetenv("QT_QPA_PLATFORMTHEME");
-    if (qpa.compare("qt5ct", Qt::CaseInsensitive) == 0)
-    {
-        mShowMessage(tr("Font setting will not work while the QT_QPA_PLATFORMTHEME environment variable is set to qt5ct"), this);
-        RegSettings settings;
-        settings.getSettings().remove( "font");
-        return;
-    }
-    bool ok;
-    nf = QFontDialog::getFont( &ok, f );
-    if (ok)
+    if (appStart.chooseFont(this, false))
     {
         //ui->FontLabel->setText(nf.toString());
         ui->FontLabel->setFont(nf);
         ui->FontLabel->update();
     }
-
 }
 
 void DisplayOptions::doFontChange()

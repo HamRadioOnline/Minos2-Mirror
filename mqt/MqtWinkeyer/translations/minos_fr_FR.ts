@@ -188,18 +188,18 @@
 <context>
     <name>WinkeyerRpc</name>
     <message>
-        <location filename="../winkeyerrpc.cpp" line="27"/>
+        <location filename="../winkeyerrpc.cpp" line="26"/>
         <source>Available</source>
         <translation>Disponible</translation>
     </message>
     <message>
-        <location filename="../winkeyerrpc.cpp" line="28"/>
+        <location filename="../winkeyerrpc.cpp" line="27"/>
         <source>Not Available</source>
         <translatorcomment>ou indisponible??</translatorcomment>
         <translation>Non disponible</translation>
     </message>
     <message>
-        <location filename="../winkeyerrpc.cpp" line="29"/>
+        <location filename="../winkeyerrpc.cpp" line="28"/>
         <source>No Contact</source>
         <translation>Aucun contact</translation>
     </message>

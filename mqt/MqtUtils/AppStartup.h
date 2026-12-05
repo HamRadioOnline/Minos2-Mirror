@@ -46,6 +46,7 @@ public:
     void emitFontChanged();
 
     void emitListCompressionChanged(qreal hmult);
+    bool chooseFont(QWidget *parent, bool doChange);
 signals:
     void fontChanged();
     void listCompressionChanged(qreal hmult);

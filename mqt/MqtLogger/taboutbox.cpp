@@ -1,10 +1,8 @@
 #include <QDesktopServices>
 #include <QUrl>
-#include <QFontDialog>
 #include <QFont>
 #include "AppStartup.h"
 #include "MTrace.h"
-//#include "LoggerContest.h"
 #include "managecontestsettings.h"
 #include "regsettings.h"
 #include "MShowMessageDlg.h"
@@ -334,31 +332,8 @@ void TAboutBox::on_ageCb_stateChanged(int /*arg1*/)
 
 void TAboutBox::on_fontButton_clicked()
 {
-    QString qpa = qgetenv("QT_QPA_PLATFORMTHEME");
-    if (qpa.compare("qt5ct", Qt::CaseInsensitive) == 0)
+    if (appStart.chooseFont(this, true))
     {
-        mShowMessage(tr("Font setting will not work while the QT_QPA_PLATFORMTHEME environment variable is set to qt5ct"), this);
-        RegSettings settings;
-        settings.getSettings().remove( "font");
-        return;
-    }
-    bool ok;
-    QFont f;
-    QFont nf = QFontDialog::getFont( &ok, f );
-    if (ok && nf != f)
-    {
-        QApplication::setFont( nf );
-
-        // for ( auto &widget: QApplication::allWidgets() )
-        // {
-        //     widget->setFont(nf);
-        //     widget->update();
-        // }
-
-        RegSettings settings;
-        settings.getSettings().setValue( "font", font() );
-        appStart.emitFontChanged();
-
         MinosLoggerEvents::SendFontChanged();
     }
 }

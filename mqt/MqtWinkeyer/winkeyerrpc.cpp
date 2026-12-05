@@ -13,7 +13,6 @@
 /////////////////////////////////////////////////////////////////////////////
 
 
-#include "QtUtils.h"
 #include "MinosRPC.h"
 #include "ConfigFile.h"
 #include "RPCCommandConstants.h"
@@ -68,11 +67,12 @@ WinkeyerRpc *WinkeyerRpc::getWinkeyerRpc()
 void WinkeyerRpc::on_routerCall(bool err, QSharedPointer<MinosRPCObj> mro, const QString from )
 {
     trace(QString("ClusterClientServer: on_routerCall - Message from %1").arg(from));
+    Q_UNUSED(mro)
+    Q_UNUSED(err)
+/*
     if ( !err )
     {
         RPCArgs *args = mro->getCallArgs();
-
-        /*
         if (args)
         {
             QSharedPointer<RPCParam> qrzCluster;
@@ -123,8 +123,8 @@ void WinkeyerRpc::on_routerCall(bool err, QSharedPointer<MinosRPCObj> mro, const
             }
 
         }
-        */
     }
+*/
 }
 
 
@@ -147,7 +147,7 @@ void WinkeyerRpc::on_notify(AnalysePubSubNotify an, const QString /*from*/ )
                         stat.state = an.getState();
                         //QString mess = tr("%1 changed state to %2").arg(an.getKey()).arg(tr(qrzServerStateIndicator[an.getState()]));
                         //addChat( mess );
-                        syncstat = true;
+                        //syncstat = true;
                     }
                     stationFound = true;
                     break;
@@ -165,7 +165,7 @@ void WinkeyerRpc::on_notify(AnalysePubSubNotify an, const QString /*from*/ )
                 trace(QString("WinkeyerServerRpc: routerName = %1, app = %2, publisher programe = %3").arg(s.routerName, s.app, s.publisherProgram));
                 //QString mess = tr("%1 changed state to %2").arg(an.getKey()).arg(tr(stateIndicator[an.getState()]));
 
-                syncstat = true;
+                //syncstat = true;
             }
         }
 

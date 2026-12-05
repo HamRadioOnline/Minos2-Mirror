@@ -3,7 +3,7 @@
 //
 // PROJECT NAME 		Minos Amateur Radio Control and Logging System
 //                      Rotator Control
-// Copyright        (c) D. G. Balharrie M0DGB/G8FKH 2016-2025
+// Copyright        (c) D. G. Balharrie M0DGB/G8FKH 2016-2026
 //
 //
 // Hamlib Library
@@ -272,6 +272,25 @@ void RotSetupDialog::loadSettingsToTab(RotCapabilities &rotCap, int tabNum)
 
         }
 
+        if (availAntData[tabNum]->enableKST4UdpRotatorFlag)
+        {
+            antennaTab[tabNum]->checkKST4ChkBox(true);
+            antennaTab[tabNum]->setKst4UdpItemsVisible(true);
+            antennaTab[tabNum]->checkSendKST4BearingsChkBox(availAntData[tabNum]->sendKST4UdpBearingsFlag);
+            antennaTab[tabNum]->checkReceiveKST4RotateToBearingsChkBox(availAntData[tabNum]->receiveKST4UdpRotateToBearingsFlag);
+            antennaTab[tabNum]->setKST4UpdNetAddress(availAntData[tabNum]->kst4UdpNetworkAddress);
+            antennaTab[tabNum]->setKST4NetPortNum(availAntData[tabNum]->kst4UdpPortNumber);
+        }
+        else
+        {
+            antennaTab[tabNum]->checkKST4ChkBox(false);
+            antennaTab[tabNum]->setKst4UdpItemsVisible(false);
+            antennaTab[tabNum]->checkSendKST4BearingsChkBox(availAntData[tabNum]->sendKST4UdpBearingsFlag);
+            antennaTab[tabNum]->checkReceiveKST4RotateToBearingsChkBox(availAntData[tabNum]->receiveKST4UdpRotateToBearingsFlag);
+            antennaTab[tabNum]->setKST4UpdNetAddress(availAntData[tabNum]->kst4UdpNetworkAddress);
+            antennaTab[tabNum]->setKST4NetPortNum(availAntData[tabNum]->kst4UdpPortNumber);
+        }
+
 
         if (rotCap.getEnableSelectDisplayDial())
         {
@@ -462,6 +481,11 @@ void RotSetupDialog::saveSettings()
             config.setValue("showCompassDial", availAntData[i]->showCompassDialFlag);
             config.setValue("showSkyScan", availAntData[i]->showSkyScanFlag);
             config.setValue("nearStopTolerance", availAntData[i]->nearStopTolerance);
+            config.setValue("kst4UdpEnabled", availAntData[i]->enableKST4UdpRotatorFlag);
+            config.setValue("kst4UdpEnableSendBearing", availAntData[i]->sendKST4UdpBearingsFlag);
+            config.setValue("kst4UdpReceiveBearing", availAntData[i]->receiveKST4UdpRotateToBearingsFlag);
+            config.setValue("kst4UdpNetworkAddress", availAntData[i]->kst4UdpNetworkAddress);
+            config.setValue("kst4UdpNetworkPortNumber", availAntData[i]->kst4UdpPortNumber);
             config.endGroup();
             antennaTab[i]->setAntennaValueChanged(false);
 
@@ -518,7 +542,11 @@ void RotSetupDialog::getAvailAntenna(int antNum, QSettings& config)
     availAntData[antNum]->showCompassDialFlag = config.value("showCompassDial",true).toBool();
     availAntData[antNum]->showSkyScanFlag = config.value("showSkyScan", false).toBool();
     availAntData[antNum]->nearStopTolerance = config.value("nearStopTolerance", 0).toInt();
-
+    availAntData[antNum]->enableKST4UdpRotatorFlag = config.value("kst4UdpEnabled", false).toBool();
+    availAntData[antNum]->sendKST4UdpBearingsFlag = config.value("kst4UdpEnableSendBearing", true).toBool();
+    availAntData[antNum]->receiveKST4UdpRotateToBearingsFlag = config.value("kst4UdpReceiveBearing",  true).toBool();
+    availAntData[antNum]->kst4UdpNetworkAddress = config.value("kst4UdpNetworkAddress", "").toString();
+    availAntData[antNum]->kst4UdpPortNumber = config.value("kst4UdpNetworkPortNumber", "").toString();
 
     config.endGroup();
 
