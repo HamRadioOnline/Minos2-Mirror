@@ -36,10 +36,10 @@ public:
 private:
     Ui::WSJTXDecodesFrame *ui;
     TSingleLogFrame *tslf = nullptr;
-    BaseContestLog *ct = nullptr;
     QSharedPointer<HtmlDelegate> delegate;
 
     void do_reply(QModelIndex index);
+    void doHideColumns();
 private slots:
     void on_sectionResized(int, int , int);
 

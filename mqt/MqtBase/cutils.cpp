@@ -756,7 +756,7 @@ void setHeaderColumns(QString hLine, QHeaderView *hdr)
     //hdr->setFont(cf);
 
 }
-void restoreHeaderColumns(QString fileName, QString tableName, QString layoutName, QHeaderView *hdr)
+bool restoreHeaderColumns(QString fileName, QString tableName, QString layoutName, QHeaderView *hdr)
 {
     trace(QString("restoreHeaderColumns %1 table %2").arg(layoutName, tableName));
     QSettings hdrSettings(fileName, QSettings::IniFormat);
@@ -765,11 +765,12 @@ void restoreHeaderColumns(QString fileName, QString tableName, QString layoutNam
     if (hLine.isEmpty())
     {
         resetHeaderColumns(fileName, tableName, layoutName, hdr);
-        return;
+        return true;
     }
 
     trace(QString("setHeaderColumns (in restore) %1 table %2").arg(layoutName, tableName));
     setHeaderColumns(hLine, hdr);
+    return false;
 
 }
 void resetHeaderColumns(QString fileName, QString tableName, QString layoutName, QHeaderView *hdr)

@@ -1,7 +1,6 @@
-#include <QStandardItem>
-
 #include "cutils.h"
 #include "WsjtxDecode.h"
+//#include "MTrace.h"
 #include "wsjtxhvdecodesmodel.h"
 
 /*
@@ -40,17 +39,14 @@
   What about the other modes?
 
   */
-
 HVDecodeHeading const WSJTXHVDecodesModel::headings[hvdcMaxVal] = {
-    {QT_TR_NOOP ("Client"), Qt::AlignLeft},
 
     {QT_TR_NOOP ("Start Time"), Qt::AlignLeft},
+    {QT_TR_NOOP ("Message"), Qt::AlignLeft},
     {QT_TR_NOOP ("Snr"), Qt::AlignLeft},
     {QT_TR_NOOP ("DT"), Qt::AlignLeft},
     {QT_TR_NOOP ("DF"), Qt::AlignLeft},
     {QT_TR_NOOP ("Mode"),Qt::AlignLeft},
-    {QT_TR_NOOP ("Confidence"),Qt::AlignLeft},
-    {QT_TR_NOOP ("Live"),Qt::AlignLeft},
 
     {QT_TR_NOOP ("Seq"),Qt::AlignLeft},
     {QT_TR_NOOP ("points"),Qt::AlignLeft},
@@ -61,17 +57,11 @@ HVDecodeHeading const WSJTXHVDecodesModel::headings[hvdcMaxVal] = {
     {QT_TR_NOOP ("To Call"), Qt::AlignLeft},
     {QT_TR_NOOP ("To Grid"), Qt::AlignLeft},
 
-    {QT_TR_NOOP ("Message"), Qt::AlignLeft}
 };
 
-QString WSJTXHVDecodesModel::confidence_string (bool low_confidence) const
+void WSJTXHVDecodesModel::classify(int i)
 {
-    return low_confidence ? tr ("low") : tr ("high");
-}
-
-QString WSJTXHVDecodesModel::live_string (bool off_air) const
-{
-    return off_air ? tr ("no") : tr ("yes");
+    (*messages)[i].classify(base_call_re_);
 }
 
 WSJTXHVDecodesModel::WSJTXHVDecodesModel ()
@@ -80,8 +70,14 @@ WSJTXHVDecodesModel::WSJTXHVDecodesModel ()
     int column {0};
     for (auto const& heading : headings)
     {
-        setHeaderData (column++, Qt::Horizontal, tr(heading.text));
+        bool res = setHeaderData (column++, Qt::Horizontal, tr(heading.text));
+        Q_UNUSED(res)
     }
+}
+
+void WSJTXHVDecodesModel::doTimeChange()
+{
+    messageBase = messages->size();
 }
 
 void WSJTXHVDecodesModel::add_decode ()
@@ -188,20 +184,12 @@ void WSJTXHVDecodesModel::rx_df (int df)
 
 QVariant WSJTXHVDecodesModel::data (QModelIndex const& pindex, int role) const
 {
-    const decodeMessage &msg = messages->at(pindex.row());
+    const decodeMessage &msg = messages->at(messageBase + pindex.row());
     if (role == Qt::BackgroundRole)
     {
         QColor c ( 0, 0, 0);
         switch (pindex.column ())
         {
-            //        enum DecodeColumns
-            //        {
-            //            dcId,
-            //            dcTime, dcSnr, dcDT, dcDF, dcMd, dcConfidence, dcLive,
-            //            dcSeq, dcPoints, dcBearing, dcDistance,
-            //            dcFromCall, dcFromGrid, dcToCall, dcToGrid,
-            //            dcMessage, dcMaxVal
-            //        };
         case hvdcPoints:
         case hvdcBearing:
         case hvdcFromCall:
@@ -222,7 +210,7 @@ QVariant WSJTXHVDecodesModel::data (QModelIndex const& pindex, int role) const
                      && message.contains (base_call_re_))
             {
                 // my call in message - colour red(ish)
-                c = (QColor(0xff, 0x66, 0x66));
+                c = QColor(0x00FF80C0).lighter(115);
             }
             else if (msg.mstage == emsCQ)
             {
@@ -231,7 +219,7 @@ QVariant WSJTXHVDecodesModel::data (QModelIndex const& pindex, int role) const
                     if (msg.bonus || msg.mults)
                     {
                         // brown(ish) - new multiplier/bonus
-                        c = (QColor (0xff, 0xcc, 0x99));
+                        c = (QColor (0xff, 0xcc, 0x99).lighter(115));
                     }
                     else
                     {
@@ -249,25 +237,7 @@ QVariant WSJTXHVDecodesModel::data (QModelIndex const& pindex, int role) const
         break;
 
         case hvdcTime:
-        {
-            if (msg.colOffset == 0)
-            {
-                c = QColor(Qt::red).lighter();
-            }
-            else if (msg.colOffset  == 1)
-            {
-                c = QColor(Qt::green).lighter();
-            }
-            else if (msg.colOffset  == 2)
-            {
-                c = QColor(Qt::blue).lighter();
-            }
-            else if (msg.colOffset  == 3)
-            {
-                c = QColor(Qt::yellow).lighter();
-            }
-        }
-        break;
+            break;
 
         default:
             break;
@@ -281,8 +251,6 @@ QVariant WSJTXHVDecodesModel::data (QModelIndex const& pindex, int role) const
     {
         switch (pindex.column())
         {
-        case hvdcId:
-            return msg.id;
         case hvdcTime:
             return msg.time.toString ("hh:mm:ss");
         case hvdcSnr:
@@ -293,10 +261,6 @@ QVariant WSJTXHVDecodesModel::data (QModelIndex const& pindex, int role) const
             return QString::number(msg.delta_frequency);
         case hvdcMd:
             return msg.mode;
-        case hvdcConfidence:
-            return  confidence_string (msg.low_confidence) ;
-        case hvdcLive:
-            return live_string (msg.off_air);
         case hvdcSeq:
             return msg.getMStage();
 
@@ -448,7 +412,7 @@ QModelIndex WSJTXHVDecodesModel::parent( const QModelIndex &/*index*/ ) const
 
 int WSJTXHVDecodesModel::rowCount( const QModelIndex &/*parent*/ ) const
 {
-    return messages->size();
+    return messages->size() - messageBase;
 }
 
 int WSJTXHVDecodesModel::columnCount( const QModelIndex &/*parent*/ ) const
@@ -458,6 +422,232 @@ int WSJTXHVDecodesModel::columnCount( const QModelIndex &/*parent*/ ) const
 void WSJTXHVDecodesModel::clear()
 {
     beginResetModel();
+    messageBase = 0;
     messages->clear();
     endResetModel();
+}
+//============================================================================================
+WSJTXHVDecodesProxyModel::WSJTXHVDecodesProxyModel()
+{}
+
+WSJTXHVDecodesProxyModel::~WSJTXHVDecodesProxyModel()
+{}
+
+bool WSJTXHVDecodesProxyModel::filterAcceptsRow(int source_row, const QModelIndex &/*source_parent*/) const
+{
+    QAbstractItemModel *aim = sourceModel();
+    WSJTXHVDecodesModel *dm = dynamic_cast<WSJTXHVDecodesModel *>(aim);
+
+    auto dc = &(*(dm->messages))[dm->messageBase + source_row];
+
+    if (dc->txrx == eTX) // show our own TX messages
+    {
+        // BUT they won't appear?
+        return true;
+    }
+    else if (dc->myCallIncluded)
+    {
+        // message to us
+        return true;
+    }
+
+    if (dc->fromWorked)
+    {
+        return false;
+    }
+    if (dc->canReply)
+    {
+        return true;
+    }
+    return false;
+}
+
+bool WSJTXHVDecodesProxyModel::lessThan(const QModelIndex &source_left, const QModelIndex &source_right) const
+{
+    //Model Indices are to the SOURCE model
+
+    QAbstractItemModel *aim = sourceModel();
+    WSJTXHVDecodesModel *dm = dynamic_cast<WSJTXHVDecodesModel *>(aim);
+
+    const decodeMessage &dcl = dm->messages->at(dm->messageBase + source_left.row());
+    const decodeMessage &dcr = dm->messages->at(dm->messageBase + source_right.row());
+
+    // we want left < right
+    // worked from calls and so on should have already gone
+    /*
+     ordering
+            contains my call
+            new mult/bonus
+            the rest in points order
+     */
+
+    if (dcl.txrx == eTX && dcr.txrx != eTX)
+    {
+        return true;
+    }
+    if (dcl.txrx != eTX && dcr.txrx == eTX)
+    {
+        return false;
+    }
+
+    if (dcl.myCallIncluded && !dcr.myCallIncluded)
+    {
+        //trace ("mycall " + dcl.message + "|" + dcr.message + " true");
+        // our call appears in the left message only
+        return true;
+    }
+    if (!dcl.myCallIncluded && dcr.myCallIncluded)
+    {
+        //trace ("mycall2 " + dcl.message + "|" + dcr.message + " true");
+        // our call appears in the left message only
+        return false;
+    }
+    if (dcl.mstage == emsCQ && dcr.mstage != emsCQ)
+    {
+        return true;
+    }
+    if (dcl.mstage != emsCQ && dcr.mstage == emsCQ)
+    {
+        return false;
+    }
+    if ((dcl.bonus || dcl.mults) != (dcr.bonus || dcr.mults))
+    {
+        //trace ("bonus1 " + dcl.message + "|" + dcr.message + " " + makeStr(dcl.bonus || dcl.mults));
+        return (dcl.bonus || dcl.mults);   // mults/bonuses always first
+    }
+    if ((dcl.bonus || dcl.mults) == (dcr.bonus || dcr.mults))
+    {
+        //trace ("bonus2 " + dcl.message + "|" + dcr.message + " " + makeStr(dcl.points > dcr.points));
+        return dcl.points > dcr.points;
+    }
+
+    //trace ("at end " + dcl.message + "|" + dcr.message + " " + makeStr(false));
+    return false;
+}
+
+//============================================================================================
+WSJTXHVThisPeriodDecodesProxyModel::WSJTXHVThisPeriodDecodesProxyModel()
+{}
+
+WSJTXHVThisPeriodDecodesProxyModel::~WSJTXHVThisPeriodDecodesProxyModel()
+{}
+
+bool WSJTXHVThisPeriodDecodesProxyModel::filterAcceptsRow(int source_row, const QModelIndex &/*source_parent*/) const
+{
+    QAbstractItemModel *aim = sourceModel();
+    WSJTXHVDecodesModel *dm = dynamic_cast<WSJTXHVDecodesModel *>(aim);
+    const decodeMessage &dc = dm->messages->at(dm->messageBase + source_row);
+
+    if (dc.txrx == eTX)
+    {
+        return false;
+    }
+    if (dc.myCallIncluded)
+    {
+        // message to us
+        return false;
+    }
+
+    if (dc.fromWorked)
+    {
+        //return false;
+    }
+    if (dc.canReply)
+    {
+        return false;
+    }
+    return true;
+}
+
+bool WSJTXHVThisPeriodDecodesProxyModel::lessThan(const QModelIndex &source_left, const QModelIndex &source_right) const
+{
+    //Model Indices are to the SOURCE model
+    // looking at "frpm" calls
+
+    QAbstractItemModel *aim = sourceModel();
+    WSJTXHVDecodesModel *dm = dynamic_cast<WSJTXHVDecodesModel *>(aim);
+
+    const decodeMessage &dcl = dm->messages->at(dm->messageBase + source_left.row());
+    const decodeMessage &dcr = dm->messages->at(dm->messageBase + source_right.row());
+
+    // we want left < right
+
+    if (dcl.fromWorked != dcr.fromWorked)
+    {
+        // worked should always be further down
+        return !dcl.fromWorked ;
+    }
+    if ((dcl.bonus || dcl.mults) != (dcr.bonus || dcr.mults))
+    {
+        return (dcl.bonus || dcl.mults);   // mults/bonuses always first
+    }
+    if ((dcl.bonus || dcl.mults) == (dcr.bonus || dcr.mults))
+    {
+        // highest points to the top
+        return dcl.points > dcr.points;
+    }
+
+    return false;
+}
+//============================================================================================
+WSJTXHVOtherPeriodDecodesProxyModel::WSJTXHVOtherPeriodDecodesProxyModel()
+{}
+
+WSJTXHVOtherPeriodDecodesProxyModel::~WSJTXHVOtherPeriodDecodesProxyModel()
+{}
+
+bool WSJTXHVOtherPeriodDecodesProxyModel::filterAcceptsRow(int source_row, const QModelIndex &/*source_parent*/) const
+{
+    QAbstractItemModel *aim = sourceModel();
+    WSJTXHVDecodesModel *dm = dynamic_cast<WSJTXHVDecodesModel *>(aim);
+    const decodeMessage &dc = dm->messages->at(dm->messageBase + source_row);
+
+    if (dc.txrx == eTX)
+    {
+        return false;
+    }
+    if (dc.myCallIncluded)
+    {
+        // message to us
+        return false;
+    }
+
+    if (dc.fromWorked)
+    {
+        //return false;
+    }
+    if (dc.canReply)
+    {
+        return false;
+    }
+    return true;
+}
+
+bool WSJTXHVOtherPeriodDecodesProxyModel::lessThan(const QModelIndex &source_left, const QModelIndex &source_right) const
+{
+    //Model Indices are to the SOURCE model
+    // looking at "frpm" calls
+
+    QAbstractItemModel *aim = sourceModel();
+    WSJTXHVDecodesModel *dm = dynamic_cast<WSJTXHVDecodesModel *>(aim);
+
+    const decodeMessage &dcl = dm->messages->at(dm->messageBase + source_left.row());
+    const decodeMessage &dcr = dm->messages->at(dm->messageBase + source_right.row());
+
+    // we want left < right
+    if (dcl.fromWorked != dcr.fromWorked)
+    {
+        return !dcl.fromWorked ;
+    }
+    if ((dcl.bonus || dcl.mults) != (dcr.bonus || dcr.mults))
+    {
+        return (dcl.bonus || dcl.mults);   // mults/bonuses always first
+    }
+    if ((dcl.bonus || dcl.mults) == (dcr.bonus || dcr.mults))
+    {
+        // highest points to the top
+        return dcl.points > dcr.points;
+    }
+
+    return false;
 }

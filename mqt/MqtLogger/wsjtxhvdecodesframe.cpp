@@ -2,13 +2,14 @@
 #include "ContestApp.h"
 #include "ProfileEnums.h"
 #include "MinosLoggerEvents.h"
+#include "regsettings.h"
 #include "tlogcontainer.h"
 #include "tsinglelogframe.h"
 #include "htmldelegate.h"
 #include "cutils.h"
 #include "MTrace.h"
 
-#include "WsjtxDecodesModel.hpp"
+#include "wsjtxhvdecodesmodel.h"
 #include "WsjtxServer.h"
 
 #include "wsjtxhvdecodesframe.h"
@@ -16,7 +17,10 @@
 
 WSJTXHVDecodesFrame::WSJTXHVDecodesFrame(QWidget *parent)
     : QFrame(parent)
-    , decodes_model_ {new DecodesModel()}
+    , HVdecodes_model {new WSJTXHVDecodesModel()}
+    , HVDecodesProxy_model {new WSJTXHVDecodesProxyModel()}
+    , thisDecodesProxy_model {new WSJTXHVThisPeriodDecodesProxyModel()}
+    , otherDecodesProxy_model {new WSJTXHVOtherPeriodDecodesProxyModel()}
     , ui(new Ui::WSJTXHVDecodesFrame)
 {
     ui->setupUi(this);
@@ -25,7 +29,8 @@ void WSJTXHVDecodesFrame::initialise(WsjtxFrame *wf)
 {
     wsjtxFrame = wf;
     tslf = dynamic_cast<TSingleLogFrame *>(wsjtxFrame->parent());
-    decodes_model_->messages = &wsjtxFrame->messages;
+    HVdecodes_model->messages = &wsjtxFrame->messages;
+    //------------------------------------------------
 
     ui->HVtableView->horizontalHeader()->setContextMenuPolicy( Qt::CustomContextMenu );
     ui->HVtableView->horizontalHeader()->setSectionsMovable(true);
@@ -34,7 +39,6 @@ void WSJTXHVDecodesFrame::initialise(WsjtxFrame *wf)
     TContestApp::getContestApp() ->getIntDisplayProfile(edpListCompression, lcf);
     delegate = QSharedPointer<HtmlDelegate> (new HtmlDelegate("WsjtxFrame", 1.0, lcf/100.0, this));
     ui->HVtableView->setItemDelegate( delegate.data());
-
 
     QSize ms = delegate->docSize("XX");
     ui->HVtableView->verticalHeader()->setDefaultSectionSize(ms.height() *5/4);
@@ -46,39 +50,84 @@ void WSJTXHVDecodesFrame::initialise(WsjtxFrame *wf)
     ui->HVtableView->verticalHeader()->setMinimumSectionSize(1);
 
     ui->HVtableView->horizontalHeader()->setSectionResizeMode(QHeaderView::Interactive);
-    decodes_model_->delegate = delegate;
+    HVdecodes_model->delegate = delegate;
 
-    //    enum DecodeColumns
-    //    {
-    //        dcId,
-    //        dcTime, dcSnr, dcDT, dcDF, dcMd, dcConfidence, dcLive,
-    //        dcSeq, dcPoints, dcBearing, dcDistance,
-    //        dcFromCall, dcFromGrid, dcToCall, dcToGrid,
-    //        dcBest,
-    //        dcMessage, dcMaxVal
-    //    };
+    HVDecodesProxy_model->setSourceModel(HVdecodes_model);
+    ui->HVtableView->setModel (HVDecodesProxy_model);
 
-    ui->HVtableView->setModel (decodes_model_);
     ui->HVtableView->verticalHeader ()->hide ();
+    ui->HVtableView->horizontalHeader()->show();
 
-    ui->HVtableView->hideColumn (dcId);
-    ui->HVtableView->hideColumn (dcMd);
-    ui->HVtableView->hideColumn (dcConfidence);
-    ui->HVtableView->hideColumn (dcLive);
-    ui->HVtableView->hideColumn (dcSeq);
 
     // this to change - get the item, and use the message decode data
     connect (ui->HVtableView, &QTableView::doubleClicked, this, &WSJTXHVDecodesFrame::do_reply);
 
+//------------------------------------------------
+    ui->thisPeriodTable->horizontalHeader()->setContextMenuPolicy( Qt::CustomContextMenu );
+    ui->thisPeriodTable->horizontalHeader()->setSectionsMovable(true);
+    connect( ui->thisPeriodTable->horizontalHeader(), &QHeaderView::customContextMenuRequested, this, &WSJTXHVDecodesFrame::onThisTableView_customContextMenuRequested );
 
-    createColumnsMenu(columnsMenu, decodes_model_, this,
+    ui->thisPeriodTable->setItemDelegate( delegate.data());
+
+    ui->thisPeriodTable->verticalHeader()->setDefaultSectionSize(ms.height() *5/4);
+    ui->thisPeriodTable->verticalHeader()->setMinimumSectionSize(10);
+
+    ui->thisPeriodTable->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
+
+    ui->thisPeriodTable->horizontalHeader ()->setStretchLastSection (true);
+    ui->thisPeriodTable->verticalHeader()->setMinimumSectionSize(1);
+
+    ui->thisPeriodTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Interactive);
+    ui->thisPeriodTable->verticalHeader ()->hide ();
+    ui->thisPeriodTable->horizontalHeader()->show();
+
+    thisDecodesProxy_model->setSourceModel(HVdecodes_model);
+    ui->thisPeriodTable->setModel (thisDecodesProxy_model);
+
+    //------------------------------------------------
+    ui->otherPeriodTable->horizontalHeader()->setContextMenuPolicy( Qt::CustomContextMenu );
+    ui->otherPeriodTable->horizontalHeader()->setSectionsMovable(true);
+    connect( ui->otherPeriodTable->horizontalHeader(), &QHeaderView::customContextMenuRequested, this, &WSJTXHVDecodesFrame::onOtherableView_customContextMenuRequested );
+
+    ui->otherPeriodTable->setItemDelegate( delegate.data());
+
+    ui->otherPeriodTable->verticalHeader()->setDefaultSectionSize(ms.height() *5/4);
+    ui->otherPeriodTable->verticalHeader()->setMinimumSectionSize(10);
+
+    ui->otherPeriodTable->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
+
+    ui->otherPeriodTable->horizontalHeader ()->setStretchLastSection (true);
+    ui->otherPeriodTable->verticalHeader()->setMinimumSectionSize(1);
+
+    ui->otherPeriodTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Interactive);
+    ui->otherPeriodTable->verticalHeader()->hide ();
+    ui->otherPeriodTable->horizontalHeader()->show();
+
+    otherDecodesProxy_model->setSourceModel(HVdecodes_model);
+    ui->otherPeriodTable->setModel (otherDecodesProxy_model);
+
+    //------------------------------------------------
+
+    createColumnsMenu(columnsMenu, HVdecodes_model, this,
                       [=]{
                           viewColumn();
                       });
+    restoreSplitters();
+    connect(&MinosLoggerEvents::mle, &MinosLoggerEvents::doSplitterChanges, this, &WSJTXHVDecodesFrame::on_doSplitterChanges);
 
     connect( ui->HVtableView->horizontalHeader(), &QHeaderView::sectionMoved,
             this, &WSJTXHVDecodesFrame::onHVtableView_sectionMoved);
     connect( ui->HVtableView->horizontalHeader(), &QHeaderView::sectionResized,
+            this, &WSJTXHVDecodesFrame::on_sectionResized);
+
+    connect( ui->thisPeriodTable->horizontalHeader(), &QHeaderView::sectionMoved,
+            this, &WSJTXHVDecodesFrame::onHVtableView_sectionMoved);
+    connect( ui->thisPeriodTable->horizontalHeader(), &QHeaderView::sectionResized,
+            this, &WSJTXHVDecodesFrame::on_sectionResized);
+
+    connect( ui->otherPeriodTable->horizontalHeader(), &QHeaderView::sectionMoved,
+            this, &WSJTXHVDecodesFrame::onHVtableView_sectionMoved);
+    connect( ui->otherPeriodTable->horizontalHeader(), &QHeaderView::sectionResized,
             this, &WSJTXHVDecodesFrame::on_sectionResized);
 
     connect(&MinosLoggerEvents::mle, &MinosLoggerEvents::doColumnChanges, this, &WSJTXHVDecodesFrame::on_doColumnChanges);
@@ -90,18 +139,30 @@ void WSJTXHVDecodesFrame::initialise(WsjtxFrame *wf)
 WSJTXHVDecodesFrame::~WSJTXHVDecodesFrame()
 {
     delete ui;
-    delete decodes_model_;
+    delete HVdecodes_model;
+    delete HVDecodesProxy_model;
+    delete thisDecodesProxy_model;
+    delete otherDecodesProxy_model;
 }
 
-void WSJTXHVDecodesFrame::scrollToBottom()
+void WSJTXHVDecodesFrame::scrollToTop()
 {
-    ui->HVtableView->scrollToBottom();
+    ui->HVtableView->scrollToTop();
+    ui->thisPeriodTable->scrollToTop();
+    ui->otherPeriodTable->scrollToTop();
+}
+
+void WSJTXHVDecodesFrame::doTimeChange()
+{
+    HVdecodes_model->doTimeChange();
 }
 void WSJTXHVDecodesFrame::on_AfterLogContact(BaseContestLog *c)
 {
-    if (c && ct == c)
+    if (c && wsjtxFrame->ct == c)
     {
         ui->HVtableView->repaint();
+        ui->thisPeriodTable->repaint();
+        ui->otherPeriodTable->repaint();
     }
 }
 void WSJTXHVDecodesFrame::viewColumn()
@@ -114,33 +175,106 @@ void WSJTXHVDecodesFrame::viewColumn()
         if (col >= 0)
         {
             bool check = act->isChecked();
-            ui->HVtableView->horizontalHeader()->setSectionHidden(col, !check);
+            lastHeaderRClick->horizontalHeader()->setSectionHidden(col, !check);
         }
         else
         {
             TSingleLogFrame *tslf = LogContainer->getCurrentLogFrame();
             QString fname(getDirectoryLocation(dlConfiguration) + "/LoggerTableHeaders.ini");
-            resetHeaderColumns(fname, "WSJTXDecodesTable", tslf->getCurScreenLayout(), ui->HVtableView->horizontalHeader());
+            resetHeaderColumns(fname, "HVtableView", tslf->getCurScreenLayout(), lastHeaderRClick->horizontalHeader());
+            if (lastHeaderRClick == ui->HVtableView)
+            {
+                doHideHVColumns();
+            }
+            else if (lastHeaderRClick == ui->thisPeriodTable)
+            {
+                doHideThisColumns();
+            }
+            else if (lastHeaderRClick == ui->otherPeriodTable)
+            {
+                doHideOtherColumns();
+            }
         }
     }
-    saveWSJTXTableColumns();
+    saveWSJTXHVTableColumns();
 }
-void WSJTXHVDecodesFrame::saveWSJTXTableColumns()
+void WSJTXHVDecodesFrame::saveWSJTXHVTableColumns()
 {
     if (!inRestoreColumns && firstRestoreDone)
     {
         QString fname(getDirectoryLocation(dlConfiguration) + "/LoggerTableHeaders.ini");
-        saveHeaderColumns(fname, "WSJTXDecodesTable", tslf->getCurScreenLayout(), ui->HVtableView->horizontalHeader());
+        saveHeaderColumns(fname, "HVtableView", tslf->getCurScreenLayout(), ui->HVtableView->horizontalHeader());
+        saveHeaderColumns(fname, "thisPeriodTable", tslf->getCurScreenLayout(), ui->thisPeriodTable->horizontalHeader());
+        saveHeaderColumns(fname, "otherPeriodTable", tslf->getCurScreenLayout(), ui->otherPeriodTable->horizontalHeader());
         MinosLoggerEvents::SendColumnsChanged();
     }
 }
-void WSJTXHVDecodesFrame::restoreWSJTXTableColumns()
+void WSJTXHVDecodesFrame::restoreWSJTXHVTableColumns()
 {
     inRestoreColumns = true;
     QString fname(getDirectoryLocation(dlConfiguration) + "/LoggerTableHeaders.ini");
-    restoreHeaderColumns(fname, "WSJTXDecodesTable", tslf->getCurScreenLayout(), ui->HVtableView->horizontalHeader());
+    if (restoreHeaderColumns(fname, "HVtableView", tslf->getCurScreenLayout(), ui->HVtableView->horizontalHeader()))
+    {
+        doHideHVColumns();
+    }
+    if (restoreHeaderColumns(fname, "thisPeriodTable", tslf->getCurScreenLayout(), ui->thisPeriodTable->horizontalHeader()))
+    {
+        doHideThisColumns();
+    }
+    if (restoreHeaderColumns(fname, "otherPeriodTable", tslf->getCurScreenLayout(), ui->otherPeriodTable->horizontalHeader()))
+    {
+        doHideOtherColumns();
+    }
     inRestoreColumns = false;
     firstRestoreDone = true;
+}
+void WSJTXHVDecodesFrame::doHideHVColumns()
+{
+    ui->HVtableView->hideColumn (hvdcTime);
+    //ui->HVtableView->hideColumn (hvdcSnr);
+    ui->HVtableView->hideColumn (hvdcDT);
+    ui->HVtableView->hideColumn (hvdcDF);
+    ui->HVtableView->hideColumn (hvdcMd);
+    ui->HVtableView->hideColumn (hvdcSeq);
+    //ui->HVtableView->hideColumn (hvdcPoints);
+    ui->HVtableView->hideColumn (hvdcBearing);
+    ui->HVtableView->hideColumn (hvdcFromCall);
+    ui->HVtableView->hideColumn (hvdcFromGrid);
+    ui->HVtableView->hideColumn (hvdcToCall);
+    ui->HVtableView->hideColumn (hvdcToGrid);
+    //ui->HVtableView->hideColumn (hvdcMessage);
+}
+void WSJTXHVDecodesFrame::doHideThisColumns()
+{
+    ui->thisPeriodTable->hideColumn (hvdcTime);
+    ui->thisPeriodTable->hideColumn (hvdcSnr);
+    ui->thisPeriodTable->hideColumn (hvdcDT);
+    ui->thisPeriodTable->hideColumn (hvdcDF);
+    ui->thisPeriodTable->hideColumn (hvdcMd);
+    ui->thisPeriodTable->hideColumn (hvdcSeq);
+    ui->thisPeriodTable->hideColumn (hvdcPoints);
+    ui->thisPeriodTable->hideColumn (hvdcBearing);
+    //ui->thisPeriodTable->hideColumn (hvdcFromCall);
+    //ui->thisPeriodTable->hideColumn (hvdcFromGrid);
+    ui->thisPeriodTable->hideColumn (hvdcToCall);
+    ui->thisPeriodTable->hideColumn (hvdcToGrid);
+    ui->thisPeriodTable->hideColumn (hvdcMessage);
+}
+void WSJTXHVDecodesFrame::doHideOtherColumns()
+{
+    ui->otherPeriodTable->hideColumn (hvdcTime);
+    ui->otherPeriodTable->hideColumn (hvdcSnr);
+    ui->otherPeriodTable->hideColumn (hvdcDT);
+    ui->otherPeriodTable->hideColumn (hvdcDF);
+    ui->otherPeriodTable->hideColumn (hvdcMd);
+    ui->otherPeriodTable->hideColumn (hvdcSeq);
+    ui->otherPeriodTable->hideColumn (hvdcPoints);
+    ui->otherPeriodTable->hideColumn (hvdcBearing);
+    ui->otherPeriodTable->hideColumn (hvdcFromCall);
+    ui->otherPeriodTable->hideColumn (hvdcFromGrid);
+    //ui->otherPeriodTable->hideColumn (hvdcToCall);
+    //ui->otherPeriodTable->hideColumn (hvdcToGrid);
+    ui->otherPeriodTable->hideColumn (hvdcMessage);
 }
 void WSJTXHVDecodesFrame::on_HVtableView_clicked(const QModelIndex &index)
 {
@@ -149,7 +283,7 @@ void WSJTXHVDecodesFrame::on_HVtableView_clicked(const QModelIndex &index)
     Callsign call;
     decodeMessage &dc = wsjtxFrame->messages[index.row()];
 
-    if (index.column() == dcMessage)
+    if (index.column() == hvdcMessage)
     {
         switch (dc.mstage)
         {
@@ -167,11 +301,11 @@ void WSJTXHVDecodesFrame::on_HVtableView_clicked(const QModelIndex &index)
         }
     }
     // BUT we don't show these...
-    else if (index.column() == dcFromCall)
+    else if (index.column() == hvdcFromCall)
     {
         call = dc.fromCall;
     }
-    else if (index.column() == dcToCall)
+    else if (index.column() == hvdcToCall)
     {
         call = dc.toCall;
     }
@@ -187,29 +321,42 @@ void WSJTXHVDecodesFrame::on_HVtableView_clicked(const QModelIndex &index)
 
 void WSJTXHVDecodesFrame::onHVtableView_customContextMenuRequested(const QPoint &pos)
 {
+    lastHeaderRClick = ui->HVtableView;
     QPoint globalPos = ui->HVtableView->mapToGlobal( pos );
     popupColumnsMenu(columnsMenu, globalPos, ui->HVtableView->horizontalHeader());
 }
+void WSJTXHVDecodesFrame::onThisTableView_customContextMenuRequested(const QPoint &pos)
+{
+    lastHeaderRClick = ui->thisPeriodTable;
+    QPoint globalPos = ui->thisPeriodTable->mapToGlobal( pos );
+    popupColumnsMenu(columnsMenu, globalPos, ui->thisPeriodTable->horizontalHeader());
+}
+void WSJTXHVDecodesFrame::onOtherableView_customContextMenuRequested(const QPoint &pos)
+{
+    lastHeaderRClick = ui->otherPeriodTable;
+    QPoint globalPos = ui->otherPeriodTable->mapToGlobal( pos );
+    popupColumnsMenu(columnsMenu, globalPos, ui->otherPeriodTable->horizontalHeader());
+}
 void WSJTXHVDecodesFrame::onHVtableView_sectionMoved(int, int, int)
 {
-    saveWSJTXTableColumns();
+    saveWSJTXHVTableColumns();
 }
 void WSJTXHVDecodesFrame::on_sectionResized(int, int , int)
 {
-    saveWSJTXTableColumns();
+    saveWSJTXHVTableColumns();
 }
 void WSJTXHVDecodesFrame::on_doColumnChanges(BaseContestLog * b)
 {
-    if (b == ct)
+    if (b == wsjtxFrame->ct)
     {
-        restoreWSJTXTableColumns();
+        restoreWSJTXHVTableColumns();
     }
 }
 
 void WSJTXHVDecodesFrame::do_reply (QModelIndex index)
 {
     BaseContestLog * cc = MinosParameters::getMinosParameters() ->getCurrentContest();
-    if (ct != cc)
+    if (wsjtxFrame->ct != cc)
         return;
 
     decodeMessage &dc = wsjtxFrame->messages[index.row()];
@@ -219,4 +366,28 @@ void WSJTXHVDecodesFrame::do_reply (QModelIndex index)
     WsjtxServer::getWsjtxServer()->reply(dc.id, dc.time, dc.snr, dc.delta_time, dc.delta_frequency, dc.mode, dc.message, dc.low_confidence,  QApplication::keyboardModifiers () >> 24);
 
 
+}
+void WSJTXHVDecodesFrame::on_splitter_splitterMoved(int /*pos*/, int /*index*/)
+{
+    QByteArray state = ui->splitter->saveState();
+    RegSettings settings;
+    settings.getSettings().setValue("Splitters/WSJTXHVDecodesFrame/state/", state);
+
+    MinosLoggerEvents::SendSplittersChanged();
+}
+
+void WSJTXHVDecodesFrame::restoreSplitters()
+{
+    RegSettings settings;
+    QByteArray state;
+
+    state = settings.getSettings().value("Splitters/WSJTXHVDecodesFrame/state/").toByteArray();
+    ui->splitter->restoreState(state);
+}
+void WSJTXHVDecodesFrame::on_doSplitterChanges(BaseContestLog *b)
+{
+    if (b == wsjtxFrame->ct)
+    {
+        restoreSplitters();
+    }
 }

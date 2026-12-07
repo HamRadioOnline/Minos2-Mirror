@@ -2,7 +2,6 @@
 #define WSJTX_UDP_DECODES_MODEL_HPP
 
 #include <QAbstractItemModel>
-#include <QRegularExpression>
 #include "htmldelegate.h"
 
 class decodeMessage;
@@ -38,10 +37,10 @@ private:
 
     QString client_id_;
     QString call_;
-    QRegularExpression base_call_re_;
     int rx_df_;
 
 public:
+    QRegularExpression base_call_re_;
     QSharedPointer<HtmlDelegate> delegate;
     QVector<decodeMessage> *messages = nullptr;
     explicit DecodesModel ();

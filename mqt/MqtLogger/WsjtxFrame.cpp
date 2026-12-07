@@ -19,6 +19,7 @@
 
 #include "WsjtxFrame.h"
 #include "ui_WsjtxFrame.h"
+#include "wsjtxhvdecodesmodel.h"
 
 WsjtxFrame::WsjtxFrame(TSingleLogFrame *parent) :
     MinosPanel(parent)
@@ -85,7 +86,7 @@ void WsjtxFrame::setContest(BaseContestLog *c)
 {
     ct = c;
     ui->decodesFrame->restoreWSJTXTableColumns();
-    ui->HVFrame->restoreWSJTXTableColumns();
+    ui->HVFrame->restoreWSJTXHVTableColumns();
 }
 //void WsjtxFrame::log_qso (QString const& /*id*/, QDateTime time_off, QString const& dx_call
 //                                           , QString const& dx_grid, Frequency dial_frequency, QString const& mode
@@ -194,8 +195,9 @@ void WsjtxFrame::process_decodes()
         return;
     }
     ui->decodesFrame->scrollToBottom ();
-    ui->HVFrame->scrollToBottom ();
+    ui->HVFrame->scrollToTop ();
 }
+#ifdef RUBBISH
 decodeMessage *WsjtxFrame::parse_tx_message(QString atline, bool fromScrape)
 {
     trace("In WsjtxFrame::parse_tx_message");
@@ -263,7 +265,7 @@ decodeMessage *WsjtxFrame::parse_tx_message(QString atline, bool fromScrape)
     decodeMessage *last =  &messages.last();
     return last;
 }
-
+#endif
 void WsjtxFrame::update_status (QString const& id, Frequency f, QString const& mode, QString const& dx_call
                                 , QString const& report, QString const& tx_mode, bool tx_enabled
                                 , bool transmitting, bool decoding, qint32 rx_df, qint32 tx_df
@@ -374,9 +376,9 @@ void WsjtxFrame::update_status (QString const& id, Frequency f, QString const& m
         lastTx =  &messages.last();
 
         ui->decodesFrame->decodes_model_->add_decode ();
-        ui->HVFrame->decodes_model_->add_decode ();
+        ui->HVFrame->HVdecodes_model->add_decode ();
         ui->decodesFrame->scrollToBottom ();
-        ui->HVFrame->scrollToBottom ();
+        ui->HVFrame->scrollToTop();
 
         // IF transmitting (we are)
         // send toCall to logger so it can placeholder it
@@ -494,9 +496,9 @@ void WsjtxFrame::update_status (QString const& id, Frequency f, QString const& m
     fast_mode_ = fast_mode;
     decoder.setMyCallGrid(de_call, de_grid);
     ui->decodesFrame->decodes_model_->de_call (de_call);
-    ui->HVFrame->decodes_model_->de_call (de_call);
+    ui->HVFrame->HVdecodes_model->de_call (de_call);
     ui->decodesFrame->decodes_model_->rx_df (rx_df);
-    ui->HVFrame->decodes_model_->rx_df (rx_df);
+    ui->HVFrame->HVdecodes_model->rx_df (rx_df);
     ui->de_label_->setText (de_call.size () >= 0 ? QString {"DE: %1%2"}.arg (de_call,
                                                    de_grid.size () ? '(' + de_grid + ')' : QString {}) : QString {});
 
@@ -537,6 +539,10 @@ void WsjtxFrame::update_status (QString const& id, Frequency f, QString const& m
         trace("WsjtxFrame::update_status process_decodes as leaving inDecode");
         process_decodes();
     }
+    if (lastTx)
+    {
+        lastTx->classify(ui->decodesFrame->decodes_model_->base_call_re_);
+    }
 }
 
 void WsjtxFrame::decode_added (bool is_new, QString const& id, QTime time
@@ -556,14 +562,16 @@ void WsjtxFrame::decode_added (bool is_new, QString const& id, QTime time
                                       , delta_frequency, mode
                                       , message, low_confidence, off_air);
 
+    dc.classify(ui->decodesFrame->decodes_model_->base_call_re_);
     if (lastTime != dc.time)
     {
-        lastcol++;
-        lastcol %= 4;
+        ui->HVFrame->doTimeChange();
+        lastcolour++;
+        lastcolour %= 4;
         lastTime = dc.time;
     }
 
-    dc.colOffset = lastcol;
+    dc.colourOffset = lastcolour;
     dc.oldmsg = !is_new;
 
     // need to make use of the decode data stack, both here and in ::data
@@ -607,7 +615,7 @@ void WsjtxFrame::decode_added (bool is_new, QString const& id, QTime time
     }
 
     ui->decodesFrame->decodes_model_->add_decode ();
-    ui->HVFrame->decodes_model_->add_decode ();
+    ui->HVFrame->HVdecodes_model->add_decode ();
 
     if (!currentlyDecoding && !currentlyTransmitting && !inDecode && is_new)
     {
@@ -623,7 +631,7 @@ void WsjtxFrame::decodes_cleared (QString const& client_id)
 
     id_ = client_id;
     ui->decodesFrame->decodes_model_->clear();
-    ui->HVFrame->decodes_model_->clear();
+    ui->HVFrame->HVdecodes_model->clear();
 }
 void WsjtxFrame::on_testButton_clicked()
 {
@@ -656,6 +664,8 @@ void WsjtxFrame::on_testButton_clicked()
 
 #ifndef TESTCODE
             QTime now = QTime::currentTime();
+//            Frequency freq(144174000);
+            Frequency freq(3570000);
 
             decode_added(true, "test", now, -14, 0, 0, "FT8", "CQ M/ZL1DRI", false, true);
 
@@ -719,9 +729,6 @@ void WsjtxFrame::on_testButton_clicked()
             decode_added(true, "test", now, -14, 0, 0, "FT8", "CQ G1FFF IO83", false, true);
             decode_added(true, "test", now, -14, 0, 0, "FT8", "CQ G2FFF IO93", false, true);
             decode_added(true, "test", now, -14, 0, 0, "FT8", "CQ G3FFF IO92", false, true);
-
-//            Frequency freq(144174000);
-            Frequency freq(3570000);
 
             update_status ("test", freq, "FT8", "","0", "FT8", false, false, false, 0, 0
                                     , "G0GJV", "IO91", "JO01"

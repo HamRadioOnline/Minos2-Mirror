@@ -27,6 +27,10 @@
 namespace Ui {
 class TSingleLogFrame;
 }
+class ChatFrame;
+class ClusterClientFrame;
+class BandmapClientFrame;
+class WsjtxFrame;
 
 
 // We may need to define our own validation controls with valid methods

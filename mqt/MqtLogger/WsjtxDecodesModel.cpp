@@ -1,5 +1,3 @@
-#include <QStandardItem>
-
 #include "cutils.h"
 #include "WsjtxDecode.h"
 #include "WsjtxDecodesModel.hpp"
@@ -222,7 +220,7 @@ QVariant DecodesModel::data (QModelIndex const& pindex, int role) const
                     && message.contains (base_call_re_))
             {
                 // my call in message - colour red(ish)
-                c = (QColor(0xff, 0x66, 0x66));
+                c = QColor(0x00FF80C0 );
             }
             else if (msg.mstage == emsCQ)
             {
@@ -250,19 +248,19 @@ QVariant DecodesModel::data (QModelIndex const& pindex, int role) const
 
         case dcTime:
             {
-                if (msg.colOffset == 0)
+                if (msg.colourOffset == 0)
                 {
                     c = QColor(Qt::red).lighter();
                 }
-                else if (msg.colOffset  == 1)
+                else if (msg.colourOffset  == 1)
                 {
                     c = QColor(Qt::green).lighter();
                 }
-                else if (msg.colOffset  == 2)
+                else if (msg.colourOffset  == 2)
                 {
                     c = QColor(Qt::blue).lighter();
                 }
-                else if (msg.colOffset  == 3)
+                else if (msg.colourOffset  == 3)
                 {
                     c = QColor(Qt::yellow).lighter();
                 }

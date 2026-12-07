@@ -2,18 +2,17 @@
 #define WSJTXHVDECODESMODEL_H
 
 #include <QAbstractItemModel>
-#include <QRegularExpression>
+#include <QSortFilterProxyModel>
 #include "htmldelegate.h"
 
 class decodeMessage;
 
 enum HVDecodeColumns
 {
-    hvdcId,
-    hvdcTime, hvdcSnr, hvdcDT, hvdcDF, hvdcMd, hvdcConfidence, hvdcLive,
+    hvdcTime, hvdcMessage, hvdcSnr, hvdcDT, hvdcDF, hvdcMd,
     hvdcSeq, hvdcPoints, hvdcBearing,
     hvdcFromCall, hvdcFromGrid, hvdcToCall, hvdcToGrid,
-    hvdcMessage, hvdcMaxVal
+    hvdcMaxVal
 };
 namespace
 {
@@ -33,20 +32,21 @@ class WSJTXHVDecodesModel
 private:
 
     static HVDecodeHeading const headings[hvdcMaxVal];
-    QString confidence_string (bool low_confidence) const;
-    QString live_string (bool off_air) const;
 
     QString client_id_;
     QString call_;
-    QRegularExpression base_call_re_;
     int rx_df_;
 
 public:
+    QRegularExpression base_call_re_;
     QSharedPointer<HtmlDelegate> delegate;
     QVector<decodeMessage> *messages = nullptr;
+    void classify(int i);
+    int messageBase = 0;
     explicit WSJTXHVDecodesModel ();
 
-    Q_SLOT void add_decode ();
+    void doTimeChange();
+    void add_decode ();
 
     void de_call (QString const&);
     void rx_df (int);
@@ -61,6 +61,37 @@ public:
     int columnCount( const QModelIndex &parent = QModelIndex() ) const Q_DECL_OVERRIDE;
 
     void clear();
+};
+
+class WSJTXHVDecodesProxyModel:public QSortFilterProxyModel
+{
+
+public:
+    WSJTXHVDecodesProxyModel();
+    ~WSJTXHVDecodesProxyModel();
+protected:
+    virtual bool filterAcceptsRow(int source_row, const QModelIndex &source_parent) const override;
+    virtual bool lessThan(const QModelIndex &source_left, const QModelIndex &source_right) const override;
+};
+class WSJTXHVThisPeriodDecodesProxyModel:public QSortFilterProxyModel
+{
+
+public:
+    WSJTXHVThisPeriodDecodesProxyModel();
+    ~WSJTXHVThisPeriodDecodesProxyModel();
+protected:
+    virtual bool filterAcceptsRow(int source_row, const QModelIndex &source_parent) const override;
+    virtual bool lessThan(const QModelIndex &source_left, const QModelIndex &source_right) const override;
+};
+class WSJTXHVOtherPeriodDecodesProxyModel:public QSortFilterProxyModel
+{
+
+public:
+    WSJTXHVOtherPeriodDecodesProxyModel();
+    ~WSJTXHVOtherPeriodDecodesProxyModel();
+protected:
+    virtual bool filterAcceptsRow(int source_row, const QModelIndex &source_parent) const override;
+    virtual bool lessThan(const QModelIndex &source_left, const QModelIndex &source_right) const override;
 };
 
 #endif // WSJTXHVDECODESMODEL_H

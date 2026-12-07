@@ -5,13 +5,15 @@
 #include <QTime>
 #include "callsign.h"
 #include "locator.h"
+
+#include <QRegularExpression>
+
 enum MessageStage {emsNone, emsCQ, emsGrid, emsDb, emsDbGrid, emsRplusGrid, emsRplusDb, emsRplusDbGrid, emsRRR, ems73, emsFree};
 enum SpecialOperatingActivity {NONE, NA_VHF, EU_VHF, FIELD_DAY, RTTY, FOX, HOUND};
 enum TxRx {eTX, eRX};
 
 const Locator &WsjtGetCallLoc(const Callsign &c);
 
-class WsjtxFrame;
 class decodeMessage
 {
     Q_DECLARE_TR_FUNCTIONS(decodeMessage)
@@ -44,7 +46,7 @@ public:
     int bonus = 0;
     int fromCsret = CS_OK;
     int toCsret = CS_OK;
-    int colOffset;
+    int colourOffset;
     bool oldmsg;
 
     // extra info needed for reply
@@ -62,6 +64,15 @@ public:
     decodeMessage();
     bool checkAsContact();
     void validate();
+
+    void classify(QRegularExpression &base_call_re_);
+
+    bool myCallIncluded = false;
+    bool canReply = false;
+    bool toWorked = false;
+    bool fromWorked = false;
+    bool unworkedBonus = false;
+    bool unworkedMults = false;
 };
 
 class WsjtxDecode

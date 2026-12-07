@@ -7,29 +7,7 @@
 class QVBoxLayout;
 
 class TSingleLogFrame;
-class TMatchCollection;
-class MatchNodeData;
-class MatchTreeItem;
-class ProtoContest;
 class BaseContestLog;
-class BaseContact;
-class ContactList;
-class ListContact;
-class FocusWatcher;
-class MatchTreeFrame;
-class ChatFrame;
-class ClusterClientFrame;
-class BandmapClientFrame;
-class RigControlFrame;
-class BandSwitchFrame;
-class RunButtonsFrame;
-class RotControlFrame;
-class RotPresets;
-class QSOLogFrame;
-class MatchThisFrame;
-class MatchOtherFrame;
-class MatchArchiveFrame;
-class WsjtxFrame;
 
 class SCScreen;
 class SCRow;

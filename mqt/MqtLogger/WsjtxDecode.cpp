@@ -176,6 +176,28 @@ void decodeMessage::validate()
     }
 }
 
+void decodeMessage::classify(QRegularExpression &base_call_re_)
+{
+    if (base_call_re_.pattern ().size ()
+        && message.contains (base_call_re_))
+    {
+        myCallIncluded = true;
+    }
+    else
+    {
+        myCallIncluded = false;
+    }
+    fromWorked = (fromCsret == ERR_DUPCS);
+    toWorked = (toCsret == ERR_DUPCS);
+    if (mstage == emsCQ || mstage == emsRRR || mstage == ems73)
+    {
+        canReply = true;
+    }
+    unworkedBonus = (bonus > 0);
+    unworkedMults = (mults > 0);
+
+}
+
 void WsjtxDecode::setMyCallGrid(const QString &c, const QString &l)
 {
     myCall.setFullCall(c);

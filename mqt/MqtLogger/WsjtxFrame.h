@@ -8,7 +8,7 @@
 #include <QSortFilterProxyModel>
 
 #include "WsjtxDecode.h"
-#include "WsjtxDecodesModel.hpp"
+//#include "WsjtxDecodesModel.hpp"
 #include "WsjtxMessageServer.hpp"
 #include "minospanel.h"
 
@@ -76,6 +76,7 @@ public:
     ~WsjtxFrame();
 
     void setContest(BaseContestLog *c);
+    BaseContestLog *ct = nullptr;
     SpecialOperatingActivity curOpMode = NONE;
 
     WsjtxDecode decoder;
@@ -85,12 +86,11 @@ public:
 private:
     Ui::WsjtxFrame *ui;
     TSingleLogFrame *tslf = nullptr;
-    BaseContestLog *ct = nullptr;
     bool fast_mode_ = false;
     QString id_;
     bool showTest = false;
     bool inDecode = false;
-    int lastcol = 0;
+    int lastcolour = 0;
     QTime lastTime;
 
     bool currentlyTransmitting = false;
@@ -118,7 +118,9 @@ private:
 
     void restoreSplitters();
     
+#ifdef RUBBISH
     decodeMessage *parse_tx_message(QString atline, bool fromScrape);
+#endif
 
     void process_decodes();
 public slots:

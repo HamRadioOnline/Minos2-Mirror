@@ -137,7 +137,7 @@ extern bool suppressSaveHeaders;
 
 void saveHeaderColumns(QString fn, QString tname, QString lname, QHeaderView *h);
 void setHeaderColumns(QString hLine, QHeaderView *hdr);
-void restoreHeaderColumns(QString fn, QString tname, QString lname, QHeaderView *h);
+bool restoreHeaderColumns(QString fn, QString tname, QString lname, QHeaderView *h);
 void resetHeaderColumns(QString fn, QString tname, QString lname, QHeaderView *h);
 void popupColumnsMenu(QMenu &menu, const QPoint &globalPos, QHeaderView *hdr);
 void createColumnsMenu(QMenu &menu, QAbstractItemModel *hdrModel,  QWidget *p, std::function<void()> pred);

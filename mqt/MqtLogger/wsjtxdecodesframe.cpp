@@ -61,12 +61,6 @@ void WSJTXDecodesFrame::initialise(WsjtxFrame *wf)
     ui->decodes_table_view_->setModel (decodes_model_);
     ui->decodes_table_view_->verticalHeader ()->hide ();
 
-    ui->decodes_table_view_->hideColumn (dcId);
-    ui->decodes_table_view_->hideColumn (dcMd);
-    ui->decodes_table_view_->hideColumn (dcConfidence);
-    ui->decodes_table_view_->hideColumn (dcLive);
-    ui->decodes_table_view_->hideColumn (dcSeq);
-
     // this to change - get the item, and use the message decode data
     connect (ui->decodes_table_view_, &QTableView::doubleClicked, this, &WSJTXDecodesFrame::do_reply);
 
@@ -99,7 +93,7 @@ void WSJTXDecodesFrame::scrollToBottom()
 }
 void WSJTXDecodesFrame::on_AfterLogContact(BaseContestLog *c)
 {
-    if (c && ct == c)
+    if (c && wsjtxFrame->ct == c)
     {
         ui->decodes_table_view_->repaint();
     }
@@ -121,6 +115,7 @@ void WSJTXDecodesFrame::viewColumn()
             TSingleLogFrame *tslf = LogContainer->getCurrentLogFrame();
             QString fname(getDirectoryLocation(dlConfiguration) + "/LoggerTableHeaders.ini");
             resetHeaderColumns(fname, "WSJTXDecodesTable", tslf->getCurScreenLayout(), ui->decodes_table_view_->horizontalHeader());
+            doHideColumns();
         }
     }
     saveWSJTXTableColumns();
@@ -134,11 +129,23 @@ void WSJTXDecodesFrame::saveWSJTXTableColumns()
         MinosLoggerEvents::SendColumnsChanged();
     }
 }
+void WSJTXDecodesFrame::doHideColumns()
+{
+    // settings defaulted
+    ui->decodes_table_view_->hideColumn (dcId);
+    ui->decodes_table_view_->hideColumn (dcMd);
+    ui->decodes_table_view_->hideColumn (dcConfidence);
+    ui->decodes_table_view_->hideColumn (dcLive);
+    ui->decodes_table_view_->hideColumn (dcSeq);
+}
 void WSJTXDecodesFrame::restoreWSJTXTableColumns()
 {
     inRestoreColumns = true;
     QString fname(getDirectoryLocation(dlConfiguration) + "/LoggerTableHeaders.ini");
-    restoreHeaderColumns(fname, "WSJTXDecodesTable", tslf->getCurScreenLayout(), ui->decodes_table_view_->horizontalHeader());
+    if (restoreHeaderColumns(fname, "WSJTXDecodesTable", tslf->getCurScreenLayout(), ui->decodes_table_view_->horizontalHeader()))
+    {
+        doHideColumns();
+    }
     inRestoreColumns = false;
     firstRestoreDone = true;
 }
@@ -200,7 +207,7 @@ void WSJTXDecodesFrame::on_sectionResized(int, int , int)
 }
 void WSJTXDecodesFrame::on_doColumnChanges(BaseContestLog * b)
 {
-    if (b == ct)
+    if (b == wsjtxFrame->ct)
     {
         restoreWSJTXTableColumns();
     }
@@ -209,7 +216,7 @@ void WSJTXDecodesFrame::on_doColumnChanges(BaseContestLog * b)
 void WSJTXDecodesFrame::do_reply (QModelIndex index)
 {
     BaseContestLog * cc = MinosParameters::getMinosParameters() ->getCurrentContest();
-    if (ct != cc)
+    if (wsjtxFrame->ct != cc)
         return;
 
     decodeMessage &dc = wsjtxFrame->messages[index.row()];
