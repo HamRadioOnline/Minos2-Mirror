@@ -13,7 +13,7 @@
 #include "WsjtxServer.h"
 
 #include "wsjtxhvdecodesframe.h"
-#include "ui_WSJTXHVDecodesFrame.h"
+#include "ui_wsjtxhvdecodesframe.h"
 
 WSJTXHVDecodesFrame::WSJTXHVDecodesFrame(QWidget *parent)
     : QFrame(parent)
