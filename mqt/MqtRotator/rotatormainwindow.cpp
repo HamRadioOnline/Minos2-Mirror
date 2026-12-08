@@ -129,6 +129,20 @@ RotatorMainWindow::RotatorMainWindow(QWidget *parent) :
     setupLog = new LogDialog;
     pollTimer = new QTimer(this);
 
+    {
+        constexpr int defaultDelayMs = 1000;
+        const QString delayKey = QStringLiteral("Polling/RotateToBearingDelayMs");
+        QSettings config(getDirectoryLocation(dlConfiguration) + "/" + MINOS_ROTATOR_CONFIG_FILE,
+                         QSettings::IniFormat);
+        if (!config.contains(delayKey))
+            config.setValue(delayKey, defaultDelayMs);
+
+        bool valid = false;
+        rotateToBearingDelayMs = config.value(delayKey, defaultDelayMs).toInt(&valid);
+        if (!valid || rotateToBearingDelayMs < 0)
+            rotateToBearingDelayMs = defaultDelayMs;
+    }
+
     rotlog = new RotatorLog;
 
     status = new QLabel;
@@ -575,8 +589,9 @@ int RotatorMainWindow::openRotator()
     retCode = rotator->rotInit(setupAntenna->currentAntenna);
     if (retCode < 0)
     {
+        if (rotatorUdpServer)
             rotatorUdpServer->invalidateBearing();
-            return retCode;
+        return retCode;
     }
 
 
@@ -630,7 +645,8 @@ int RotatorMainWindow::openRotator()
     {
         //QMessageBox::critical(this, tr("Error"), serial->errorString());
         pollTimer->stop();
-        rotatorUdpServer->invalidateBearing();
+        if (rotatorUdpServer)
+            rotatorUdpServer->invalidateBearing();
 
         stopRotation(false);           // clear flags
         showStatusMessage(tr("Rotator Open error"));
@@ -649,6 +665,7 @@ void RotatorMainWindow::closeRotator()
     }
 
     pollTimer->stop();
+    timeSinceRotateTo.invalidate();
 
     if (rotator)
     {
@@ -675,9 +692,8 @@ void RotatorMainWindow::closeRotator()
         {
             disconnect(kst4UdpReceiveBearingConnection);
             kst4UdpReceiveBearingConnection = {};
-            disconnect(rotator, &RotatorBase::bearing_updated, rotatorUdpServer, &RotatorUdpServer::updateBearing);
-            rotatorUdpServer->invalidateBearing();
             delete rotatorUdpServer;
+            rotatorUdpServer = nullptr;
         }
 
         if (rotator->getRotConnected())
@@ -992,7 +1008,9 @@ void RotatorMainWindow::displayBearing(int bearing)
 
     rotatorBearing = bearing;
 
-    int displayBearing = calcAntennaBearing(rotatorBearing);
+    const int displayBearing = calcAntennaBearing(rotatorBearing);
+    if (rotatorUdpServer)
+        rotatorUdpServer->updateBearing(displayBearing);
 
     // send Bearing to displays
 
@@ -1334,8 +1352,6 @@ void RotatorMainWindow::upDateAntenna()
                     rotatorUdpServer->enableSendBearingToKST4(setupAntenna->currentAntenna.sendKST4UdpBearingsFlag);
                     rotatorUdpServer->setAllowExternalControl(true);
 
-                    connect(rotator, &RotatorBase::bearing_updated, rotatorUdpServer, &RotatorUdpServer::updateBearing);
-
                     kst4UdpReceiveBearingConnection = connect(rotatorUdpServer, &RotatorUdpServer::bearingRequested, this, [this](int bearing) {
                         if (closeApp || skyScanActive || rotErrorFlag || !rotator || !rotator->getRotConnected())
                             return;
@@ -1484,6 +1500,11 @@ void RotatorMainWindow::writeWindowTitle(QString appName)
 
 void RotatorMainWindow::request_bearing()
 {
+    if (brakeflag || cwCcwCmdflag || rotCmdflag
+        || (timeSinceRotateTo.isValid() && timeSinceRotateTo.elapsed() < rotateToBearingDelayMs))
+    {
+        return;
+    }
 
     logMessage(QString("Request Bearing"));
 
@@ -1499,7 +1520,6 @@ void RotatorMainWindow::request_bearing()
 
         reqBearCmdflag = true;
         int retCode = 0;
-        if (brakeflag || cwCcwCmdflag || rotCmdflag) return;
         if (rotator->getRotConnected())
         {
             retCode = rotator->request_bearing();
@@ -1746,7 +1766,7 @@ void RotatorMainWindow::rotateTo(int bearing)
 
             targetBearing = rotateTo;
             oldBearing = COMPASS_ERROR;
-            retCode = rotator->rotate_to_bearing(rotateTo);
+            retCode = sendRotateToBearing(rotateTo);
             if (retCode < 0)
             {
                 rotatorError(retCode, tr("Rotate to Bearing"));
@@ -1769,6 +1789,14 @@ void RotatorMainWindow::rotateTo(int bearing)
 
 
 
+}
+
+int RotatorMainWindow::sendRotateToBearing(int bearing)
+{
+    const int retCode = rotator->rotate_to_bearing(bearing);
+    if (retCode >= 0)
+        timeSinceRotateTo.start();
+    return retCode;
 }
 
 
@@ -2099,7 +2127,7 @@ void RotatorMainWindow::rotateCW(bool /*clicked*/)
                     }
 
                     oldBearing = COMPASS_ERROR;
-                    retCode = rotator->rotate_to_bearing(bearing);
+                    retCode = sendRotateToBearing(bearing);
                     logMessage(QString("Send rotate to maxAzimuth, instead of CW rotator command, maxAzimuth = %1").arg(QString::number(bearing)));
 
                 }
@@ -2207,7 +2235,7 @@ void RotatorMainWindow::rotateCCW(bool /*toggle*/)
 
                     oldBearing = COMPASS_ERROR;
                     logMessage(QString("Send rotate to minAzimuth, instead of CCW rotator command, minAzimuth = %1").arg(QString::number(setupAntenna->currentAntenna.min_azimuth)));
-                    retCode = rotator->rotate_to_bearing(setupAntenna->currentAntenna.min_azimuth + 1); // +1 for Spid Rotator
+                    retCode = sendRotateToBearing(setupAntenna->currentAntenna.min_azimuth + 1); // +1 for Spid Rotator
                 }
 
                 if (retCode < 0)
@@ -3573,7 +3601,7 @@ void RotatorMainWindow::skyScanRotateTo(int rotateToBearing)
 
             targetBearing = rotateToBearing;
             oldBearing = COMPASS_ERROR;
-            retCode = rotator->rotate_to_bearing(rotateToBearing);
+            retCode = sendRotateToBearing(rotateToBearing);
             if (retCode < 0)
             {
                 rotatorError(retCode, tr("Rotate to Bearing"));
