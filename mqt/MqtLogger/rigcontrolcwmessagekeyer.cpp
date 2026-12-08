@@ -526,7 +526,7 @@ int RigControlCwMessageKeyer::setup(VoiceKeyerFactory *voiceKeyerFactory, int &m
         }
         else
         {
-            config.beginGroup(allRadiosGrpName);
+            buttonConfig.beginGroup(allRadiosGrpName);
             txVmSetupDialog.setEomRadioButtons(buttonConfig.value("endOfMessageType", voiceKeyerCommon::VoiceCwKeyerEomTypes::CAT).toInt());
             buttonConfig.endGroup();
         }
@@ -553,7 +553,7 @@ int RigControlCwMessageKeyer::setup(VoiceKeyerFactory *voiceKeyerFactory, int &m
         }
         else
         {
-            config.beginGroup(allRadiosGrpName);
+            buttonConfig.beginGroup(allRadiosGrpName);
             txVmSetupDialog.setSwitchToCwChecked(buttonConfig.value("SwitchToCwMode", true).toBool());
             buttonConfig.endGroup();
         }
