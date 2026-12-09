@@ -153,7 +153,7 @@ void RotControlFrameBase::setupShortcuts(QWidget *shortcutParent)
     // Nudge Right - Ctrl++
     if (auto btn = getnudgeRightObject())
     {
-        QShortcut *nudgeRight1 = new QShortcut(QKeySequence("Ctrl++"), shortcutParent);
+        QShortcut *nudgeRight1 = new QShortcut(QKeySequence("Ctrl+Shift++"), shortcutParent);
         nudgeRight1->setContext(Qt::ApplicationShortcut);
         connect(nudgeRight1, &QShortcut::activated, btn, &QToolButton::click);
     }
@@ -162,7 +162,9 @@ void RotControlFrameBase::setupShortcuts(QWidget *shortcutParent)
     // Nudge Right - Ctrl+= (also "+")
     if (auto btn = getnudgeRightObject())
     {
-        QShortcut *nudgeRight2 = new QShortcut(QKeySequence("Ctrl+="), shortcutParent);
+        // This shouldn't be needed!The two button meanings
+        // are combined by shortcuts
+        QShortcut *nudgeRight2 = new QShortcut(QKeySequence("Ctrl+Shift+="), shortcutParent);
         nudgeRight2->setContext(Qt::ApplicationShortcut);
         connect(nudgeRight2, &QShortcut::activated, btn, &QToolButton::click);
     }
@@ -171,7 +173,7 @@ void RotControlFrameBase::setupShortcuts(QWidget *shortcutParent)
     // Nudge Left - Ctrl+-
     if (auto btn = getnudgeLeftObject())
     {
-        QShortcut *nudgeLeft = new QShortcut(QKeySequence::ZoomOut, shortcutParent);
+        QShortcut *nudgeLeft = new QShortcut(QKeySequence("Ctrl+Shift+-"), shortcutParent);
         nudgeLeft->setContext(Qt::ApplicationShortcut);
         connect(nudgeLeft, &QShortcut::activated, btn, &QToolButton::click);
     }
