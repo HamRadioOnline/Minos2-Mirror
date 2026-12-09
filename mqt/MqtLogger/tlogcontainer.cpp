@@ -319,9 +319,11 @@ TLogContainer::TLogContainer(QWidget *parent) :
     for (int i = 0; i < 12; i++)
     {
         QShortcut *logFKeyQShortcut = new QShortcut(QKeySequence(Qt::Key_F1 + i), this);
+        logFKeyQShortcut->setContext(Qt::ApplicationShortcut);
         connect(logFKeyQShortcut, &QShortcut::activated, this, &TLogContainer::FKeyTriggered);
         //connect(logFKeyQShortcut, &QShortcut::activatedAmbiguously, this, &TLogContainer::FKeyTriggered);
         QShortcut *logCFKeyQShortcut = new QShortcut(QKeySequence(Qt::CTRL | (Qt::Key_F1 + i)), this);
+        logCFKeyQShortcut->setContext(Qt::ApplicationShortcut);
         connect(logCFKeyQShortcut, &QShortcut::activated, this, &TLogContainer::FKeyTriggered);
         //connect(logCFKeyQShortcut, &QShortcut::activatedAmbiguously, this, &TLogContainer::FKeyTriggered);
 
