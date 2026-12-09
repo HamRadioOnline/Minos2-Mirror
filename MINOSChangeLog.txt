@@ -71,3 +71,6 @@ The ability to vary font size by application; this is in the app
 configuration for each app as a percentage.
 
 2.8.2.4000 Beta
+
+swap Ctrl +/-/= (rotator nudge) TO Ctrl+Shift+ ...
+Make logger F keys application wide
