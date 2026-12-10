@@ -2191,73 +2191,73 @@ The format required is (e.g.) 1296.3, 144.32 or 144.290123
 <context>
     <name>RotControlFrameBase</name>
     <message>
-        <location filename="../rotControlFrameBase.cpp" line="246"/>
+        <location filename="../rotControlFrameBase.cpp" line="248"/>
         <source>Bearing empty or invalid</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotControlFrameBase.cpp" line="260"/>
+        <location filename="../rotControlFrameBase.cpp" line="262"/>
         <source>Bearing too large - %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotControlFrameBase.cpp" line="273"/>
+        <location filename="../rotControlFrameBase.cpp" line="275"/>
         <source>Bearing too small - %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotControlFrameBase.cpp" line="499"/>
-        <location filename="../rotControlFrameBase.cpp" line="510"/>
+        <location filename="../rotControlFrameBase.cpp" line="501"/>
+        <location filename="../rotControlFrameBase.cpp" line="512"/>
         <source>Turn</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotControlFrameBase.cpp" line="523"/>
-        <location filename="../rotControlFrameBase.cpp" line="534"/>
+        <location filename="../rotControlFrameBase.cpp" line="525"/>
+        <location filename="../rotControlFrameBase.cpp" line="536"/>
         <source>(CCW) Left</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotControlFrameBase.cpp" line="544"/>
-        <location filename="../rotControlFrameBase.cpp" line="554"/>
+        <location filename="../rotControlFrameBase.cpp" line="546"/>
+        <location filename="../rotControlFrameBase.cpp" line="556"/>
         <source>(CW) Right</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotControlFrameBase.cpp" line="617"/>
-        <location filename="../rotControlFrameBase.cpp" line="704"/>
+        <location filename="../rotControlFrameBase.cpp" line="619"/>
+        <location filename="../rotControlFrameBase.cpp" line="706"/>
         <source>Connected</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotControlFrameBase.cpp" line="631"/>
-        <location filename="../rotControlFrameBase.cpp" line="714"/>
-        <location filename="../rotControlFrameBase.cpp" line="743"/>
+        <location filename="../rotControlFrameBase.cpp" line="633"/>
+        <location filename="../rotControlFrameBase.cpp" line="716"/>
+        <location filename="../rotControlFrameBase.cpp" line="745"/>
         <source>Disconnected</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotControlFrameBase.cpp" line="648"/>
+        <location filename="../rotControlFrameBase.cpp" line="650"/>
         <source>Stop</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotControlFrameBase.cpp" line="661"/>
+        <location filename="../rotControlFrameBase.cpp" line="663"/>
         <source>Rotating CCW</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotControlFrameBase.cpp" line="675"/>
+        <location filename="../rotControlFrameBase.cpp" line="677"/>
         <source>Rotating CW</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotControlFrameBase.cpp" line="690"/>
+        <location filename="../rotControlFrameBase.cpp" line="692"/>
         <source>Turning to bearing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotControlFrameBase.cpp" line="724"/>
+        <location filename="../rotControlFrameBase.cpp" line="726"/>
         <source>Error</source>
         <translation type="unfinished"></translation>
     </message>
