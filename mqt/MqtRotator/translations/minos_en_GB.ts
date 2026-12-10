@@ -283,7 +283,7 @@ Please enter a name for the antenna</source>
     </message>
     <message>
         <location filename="../rotsetupdialog.ui" line="28"/>
-        <location filename="../rotsetupdialog.cpp" line="682"/>
+        <location filename="../rotsetupdialog.cpp" line="710"/>
         <source>Remove Antenna</source>
         <translation type="unfinished"></translation>
     </message>
@@ -300,27 +300,27 @@ Please delete them and set up the rotators again</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotsetupdialog.cpp" line="675"/>
+        <location filename="../rotsetupdialog.cpp" line="703"/>
         <source>You can not remove the current antenna!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotsetupdialog.cpp" line="683"/>
+        <location filename="../rotsetupdialog.cpp" line="711"/>
         <source>Do you really want to remove antenna - %1?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotsetupdialog.cpp" line="766"/>
+        <location filename="../rotsetupdialog.cpp" line="794"/>
         <source>You can not change the name of the current antenna - %1!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotsetupdialog.cpp" line="772"/>
+        <location filename="../rotsetupdialog.cpp" line="800"/>
         <source>Edit Antenna Name - %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotsetupdialog.cpp" line="773"/>
+        <location filename="../rotsetupdialog.cpp" line="801"/>
         <source>New Antenna Name:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -329,9 +329,9 @@ Please delete them and set up the rotators again</source>
     <name>RotatorMainWindow</name>
     <message>
         <location filename="../rotatormainwindow.ui" line="17"/>
-        <location filename="../rotatormainwindow.cpp" line="2338"/>
-        <location filename="../rotatormainwindow.cpp" line="2383"/>
-        <location filename="../rotatormainwindow.cpp" line="2849"/>
+        <location filename="../rotatormainwindow.cpp" line="2434"/>
+        <location filename="../rotatormainwindow.cpp" line="2479"/>
+        <location filename="../rotatormainwindow.cpp" line="2967"/>
         <source>Minos Rotator</source>
         <translation type="unfinished"></translation>
     </message>
@@ -428,16 +428,16 @@ Please delete them and set up the rotators again</source>
     </message>
     <message>
         <location filename="../rotatormainwindow.ui" line="317"/>
-        <location filename="../rotatormainwindow.cpp" line="2183"/>
-        <location filename="../rotatormainwindow.cpp" line="2191"/>
+        <location filename="../rotatormainwindow.cpp" line="2279"/>
+        <location filename="../rotatormainwindow.cpp" line="2287"/>
         <source>Turn</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../rotatormainwindow.ui" line="337"/>
         <location filename="../rotatormainwindow.ui" line="935"/>
-        <location filename="../rotatormainwindow.cpp" line="2235"/>
-        <location filename="../rotatormainwindow.cpp" line="2243"/>
+        <location filename="../rotatormainwindow.cpp" line="2331"/>
+        <location filename="../rotatormainwindow.cpp" line="2339"/>
         <source>Stop</source>
         <translation type="unfinished"></translation>
     </message>
@@ -559,7 +559,7 @@ Please delete them and set up the rotators again</source>
     </message>
     <message>
         <location filename="../rotatormainwindow.ui" line="1486"/>
-        <location filename="../rotatormainwindow.cpp" line="2359"/>
+        <location filename="../rotatormainwindow.cpp" line="2455"/>
         <source>No Overlap</source>
         <translation type="unfinished"></translation>
     </message>
@@ -574,141 +574,141 @@ Please delete them and set up the rotators again</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2431"/>
+        <location filename="../rotatormainwindow.cpp" line="2527"/>
         <source>PST Rotator Config</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="146"/>
+        <location filename="../rotatormainwindow.cpp" line="160"/>
         <source>Offset: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="150"/>
+        <location filename="../rotatormainwindow.cpp" line="164"/>
         <source>Actual: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="154"/>
+        <location filename="../rotatormainwindow.cpp" line="168"/>
         <source>RawRot: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="194"/>
+        <location filename="../rotatormainwindow.cpp" line="208"/>
         <source>Hamlib Version Test conversion error. Please report error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="212"/>
+        <location filename="../rotatormainwindow.cpp" line="228"/>
         <source>Error: Installed Hamlib version %1 is incorrect, should be version %2 or greater</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="513"/>
+        <location filename="../rotatormainwindow.cpp" line="527"/>
         <source>Please select an Antenna</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="521"/>
+        <location filename="../rotatormainwindow.cpp" line="535"/>
         <source>Comport %1 no longer configured on computer?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="528"/>
+        <location filename="../rotatormainwindow.cpp" line="542"/>
         <source>Please select a Comport</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="538"/>
+        <location filename="../rotatormainwindow.cpp" line="552"/>
         <source>Please enter a network Address and Port Number</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="546"/>
+        <location filename="../rotatormainwindow.cpp" line="560"/>
         <source>Please select a rotator model</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="616"/>
+        <location filename="../rotatormainwindow.cpp" line="632"/>
         <source>Connected to: %1 - %2, %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="622"/>
+        <location filename="../rotatormainwindow.cpp" line="638"/>
         <source>Connected to: %1 - %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="634"/>
+        <location filename="../rotatormainwindow.cpp" line="652"/>
         <source>Rotator Open error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="683"/>
+        <location filename="../rotatormainwindow.cpp" line="710"/>
         <source>Disconnected</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="1376"/>
+        <location filename="../rotatormainwindow.cpp" line="1460"/>
         <source>Antenna Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="1376"/>
+        <location filename="../rotatormainwindow.cpp" line="1460"/>
         <source>Please configure an antenna name and rotator model</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="1412"/>
+        <location filename="../rotatormainwindow.cpp" line="1496"/>
         <source>Minos Rotator Control - Local</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="1442"/>
+        <location filename="../rotatormainwindow.cpp" line="1530"/>
         <source>Request Bearing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="1602"/>
+        <location filename="../rotatormainwindow.cpp" line="1690"/>
         <source>Bearing Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="1603"/>
+        <location filename="../rotatormainwindow.cpp" line="1691"/>
         <source>Invalid Bearing
 Please enter %1 - %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="1684"/>
-        <location filename="../rotatormainwindow.cpp" line="3473"/>
+        <location filename="../rotatormainwindow.cpp" line="1772"/>
+        <location filename="../rotatormainwindow.cpp" line="3607"/>
         <source>Rotate to Bearing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2200"/>
-        <location filename="../rotatormainwindow.cpp" line="2208"/>
+        <location filename="../rotatormainwindow.cpp" line="2296"/>
+        <location filename="../rotatormainwindow.cpp" line="2304"/>
         <source>(CCW) Left</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2217"/>
-        <location filename="../rotatormainwindow.cpp" line="2225"/>
+        <location filename="../rotatormainwindow.cpp" line="2313"/>
+        <location filename="../rotatormainwindow.cpp" line="2321"/>
         <source>(CW) Right</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="599"/>
+        <location filename="../rotatormainwindow.cpp" line="615"/>
         <source>Connected to: %1 - %2, %3, %4, %5, %6, %7,  Handshake %8, ForceDTR %9, ForceRTS %10</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="188"/>
+        <location filename="../rotatormainwindow.cpp" line="202"/>
         <source>Rotator Hamlib Library Version Error!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="188"/>
+        <location filename="../rotatormainwindow.cpp" line="202"/>
         <source>Installed Hamlib version %1 is incompatible.
 It should be version %2 or greater.
 
@@ -717,254 +717,290 @@ You will not be able to select a rotator until this is rectified!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="194"/>
+        <location filename="../rotatormainwindow.cpp" line="208"/>
         <source>Hamlib Version Test conversion error!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="263"/>
+        <location filename="../rotatormainwindow.cpp" line="277"/>
         <source>Set Antenna from Logger</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="278"/>
+        <location filename="../rotatormainwindow.cpp" line="292"/>
         <source>Test Antenna</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="597"/>
-        <location filename="../rotatormainwindow.cpp" line="615"/>
-        <location filename="../rotatormainwindow.cpp" line="621"/>
+        <location filename="../rotatormainwindow.cpp" line="613"/>
+        <location filename="../rotatormainwindow.cpp" line="631"/>
+        <location filename="../rotatormainwindow.cpp" line="637"/>
         <source>Connected</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="1408"/>
+        <location filename="../rotatormainwindow.cpp" line="1492"/>
         <source>Minos Rotator Control - Logger - %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2278"/>
+        <location filename="../rotatormainwindow.cpp" line="2374"/>
         <source>Rotator %1 library Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2278"/>
+        <location filename="../rotatormainwindow.cpp" line="2374"/>
         <source>%1
 %2 - %3
 Command: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2338"/>
+        <location filename="../rotatormainwindow.cpp" line="2434"/>
         <source>Minos Rotator
 Copyright D Balharrie G8FKH/M0DGB 2016 - 2025</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2349"/>
+        <location filename="../rotatormainwindow.cpp" line="2445"/>
         <source>Positive Overlap</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2354"/>
+        <location filename="../rotatormainwindow.cpp" line="2450"/>
         <source>Negative Overlap</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2384"/>
+        <location filename="../rotatormainwindow.cpp" line="2480"/>
         <source>The settings for the current antenna have been changed. 
 Do you want to reload the settings for the antenna now?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2671"/>
+        <location filename="../rotatormainwindow.cpp" line="2772"/>
         <source>Bearing = %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2787"/>
+        <location filename="../rotatormainwindow.cpp" line="2888"/>
         <source>*** Rotator Configuration ***
 
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2793"/>
+        <location filename="../rotatormainwindow.cpp" line="2894"/>
         <source>App Instance Name  = %1
 
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2796"/>
+        <location filename="../rotatormainwindow.cpp" line="2897"/>
         <source>Hamlib Version = %1
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2801"/>
+        <location filename="../rotatormainwindow.cpp" line="2902"/>
         <source>Unable to determine library version at this time!
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2804"/>
+        <location filename="../rotatormainwindow.cpp" line="2905"/>
         <source>Antenna Name = %1
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2805"/>
+        <location filename="../rotatormainwindow.cpp" line="2906"/>
         <source>Antenna Number = %1
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2806"/>
+        <location filename="../rotatormainwindow.cpp" line="2907"/>
         <source>Rotator Model = %1
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2807"/>
+        <location filename="../rotatormainwindow.cpp" line="2908"/>
         <source>Rotator Number = %1
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2808"/>
+        <location filename="../rotatormainwindow.cpp" line="2909"/>
         <source>Rotator Manufacturer = %1
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2809"/>
+        <location filename="../rotatormainwindow.cpp" line="2910"/>
         <source>Rotator Type = %1
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2810"/>
+        <location filename="../rotatormainwindow.cpp" line="2911"/>
         <source>Rotator CW EndStop = %1
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2811"/>
+        <location filename="../rotatormainwindow.cpp" line="2912"/>
         <source>Rotator CCW EndStop = %1
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2812"/>
+        <location filename="../rotatormainwindow.cpp" line="2913"/>
         <source>Rotator PortType = %1
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2815"/>
+        <location filename="../rotatormainwindow.cpp" line="2916"/>
         <source>Network Address = %1
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2816"/>
+        <location filename="../rotatormainwindow.cpp" line="2917"/>
         <source>Network Port = %1
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2820"/>
+        <location filename="../rotatormainwindow.cpp" line="2921"/>
         <source>Rotator Comport = %1
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2821"/>
+        <location filename="../rotatormainwindow.cpp" line="2922"/>
         <source>Baudrate = %1
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2822"/>
+        <location filename="../rotatormainwindow.cpp" line="2923"/>
         <source>Databits = %1
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2823"/>
+        <location filename="../rotatormainwindow.cpp" line="2924"/>
         <source>Stop bits = %1
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2824"/>
+        <location filename="../rotatormainwindow.cpp" line="2925"/>
         <source>Parity = %1
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2825"/>
+        <location filename="../rotatormainwindow.cpp" line="2926"/>
         <source>Handshake = %1
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2826"/>
+        <location filename="../rotatormainwindow.cpp" line="2927"/>
         <source>ForceDTR = %1
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2827"/>
+        <location filename="../rotatormainwindow.cpp" line="2928"/>
         <source>ForceRTS = %1
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2829"/>
+        <location filename="../rotatormainwindow.cpp" line="2930"/>
         <source>Antenna Offset = %1
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2830"/>
+        <location filename="../rotatormainwindow.cpp" line="2931"/>
         <source>Current Rotator Type = %1
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2831"/>
+        <location filename="../rotatormainwindow.cpp" line="2932"/>
         <source>Current Max Azimuth = %1
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2832"/>
+        <location filename="../rotatormainwindow.cpp" line="2933"/>
         <source>Current Min Azimuth = %1
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2833"/>
+        <location filename="../rotatormainwindow.cpp" line="2934"/>
         <source>South Stop Type = %1
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2834"/>
+        <location filename="../rotatormainwindow.cpp" line="2935"/>
         <source>OverLap flag = %1
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="3719"/>
+        <location filename="../rotatormainwindow.cpp" line="2941"/>
+        <source>KST4 Udp Server Enabled = %1
+</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../rotatormainwindow.cpp" line="2942"/>
+        <source>KST4 Udp Server, Send Bearing = %1
+</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../rotatormainwindow.cpp" line="2943"/>
+        <source>KST4 Udp Server, Receive Rotate to Bearing = %1
+</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../rotatormainwindow.cpp" line="2953"/>
+        <location filename="../rotatormainwindow.cpp" line="3044"/>
+        <source>Network Address empty use %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../rotatormainwindow.cpp" line="2956"/>
+        <source>KST4 Udp Server Network Address = %1
+</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../rotatormainwindow.cpp" line="2957"/>
+        <source>KST4 Udp Server Port Address = %1
+</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../rotatormainwindow.cpp" line="3853"/>
         <source>SkyScan Start/End Bearing Check!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="3719"/>
+        <location filename="../rotatormainwindow.cpp" line="3853"/>
         <source>Start/End Bearings out of rotator range
 Requested Start = %1, Requested End = %2
 MinRotation = %3, MaxRotation = %4
@@ -973,31 +1009,31 @@ Start = %5, End = %6</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2835"/>
+        <location filename="../rotatormainwindow.cpp" line="2936"/>
         <source>Support CW and CCW Commands = %1
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2836"/>
+        <location filename="../rotatormainwindow.cpp" line="2937"/>
         <source>Simulate CW and CCW Commands selected = %1
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2837"/>
+        <location filename="../rotatormainwindow.cpp" line="2938"/>
         <source>Rotator Polltime = %1
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2838"/>
+        <location filename="../rotatormainwindow.cpp" line="2939"/>
         <source>Tracelog = %1
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotatormainwindow.cpp" line="2844"/>
+        <location filename="../rotatormainwindow.cpp" line="2962"/>
         <source>No Antenna Selected
 </source>
         <translation type="unfinished"></translation>
@@ -1094,6 +1130,7 @@ Start = %5, End = %6</source>
     </message>
     <message>
         <location filename="../rotsetupform.ui" line="56"/>
+        <location filename="../rotsetupform.ui" line="388"/>
         <source>Network Address</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1104,6 +1141,7 @@ Start = %5, End = %6</source>
     </message>
     <message>
         <location filename="../rotsetupform.ui" line="96"/>
+        <location filename="../rotsetupform.ui" line="398"/>
         <source>Port</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1173,6 +1211,21 @@ Start = %5, End = %6</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../rotsetupform.ui" line="378"/>
+        <source>Enable KST4 Rotator Server</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../rotsetupform.ui" line="405"/>
+        <source>Send Bearings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../rotsetupform.ui" line="412"/>
+        <source>Receive Rotate To Bearing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../rotsetupform.ui" line="303"/>
         <source>Overlap</source>
         <translation type="unfinished"></translation>
@@ -1193,33 +1246,53 @@ Start = %5, End = %6</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotsetupform.cpp" line="530"/>
+        <location filename="../rotsetupform.cpp" line="543"/>
         <source>Invalid Network Address %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotsetupform.cpp" line="531"/>
+        <location filename="../rotsetupform.cpp" line="544"/>
         <source>Network Address Entry Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotsetupform.cpp" line="562"/>
+        <location filename="../rotsetupform.cpp" line="575"/>
         <source>Invalid Network Port Number %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotsetupform.cpp" line="563"/>
+        <location filename="../rotsetupform.cpp" line="576"/>
         <source>Network Port Number out of range</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotsetupform.cpp" line="881"/>
+        <location filename="../rotsetupform.cpp" line="896"/>
         <source>Value must be between %1 and %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../rotsetupform.cpp" line="882"/>
+        <location filename="../rotsetupform.cpp" line="897"/>
         <source>Antenna Offset Error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../rotsetupform.cpp" line="1012"/>
+        <source>Invalid KST4 Network Address %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../rotsetupform.cpp" line="1013"/>
+        <source>KST4 Network Address Entry Error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../rotsetupform.cpp" line="1044"/>
+        <source>Invalid KST4 Network Port Number %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../rotsetupform.cpp" line="1045"/>
+        <source>KST4 Network Port Number out of range</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

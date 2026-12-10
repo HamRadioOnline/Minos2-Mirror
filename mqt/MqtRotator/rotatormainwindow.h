@@ -24,6 +24,7 @@
 #include <QPushButton>
 #include <QShortcut>
 #include <QTimer>
+#include <QElapsedTimer>
 #include <QRegularExpression>
 #include <QRegularExpressionValidator>
 
@@ -161,6 +162,8 @@ private:
     bool rotLogFlg = true;
     QTimer *pollTimer;
     int pollTime;
+    int rotateToBearingDelayMs;
+    QElapsedTimer timeSinceRotateTo;
     int rotTimeCount;
     int brakedelay;
     bool rot_left_button_status = OFF;
@@ -356,6 +359,7 @@ private slots:
     void onSkyScanPauseTimeSpinBoxChanged();
 private:
     void rotateTo(int bearing);
+    int sendRotateToBearing(int bearing);
     //int northCalcTarget(int targetBearing);
 
 

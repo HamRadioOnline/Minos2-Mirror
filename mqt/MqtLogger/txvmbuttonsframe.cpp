@@ -358,6 +358,7 @@ void TxVmButtonsFrame::createKeyer(QString voiceKeyerName)
 
 void TxVmButtonsFrame::loadButtonData()
 {
+    vmKeyParamList.clear();
 
     for (int i = 0; i < voiceMemButtonList.count(); i++)
     {
@@ -1174,15 +1175,22 @@ bool TxVmButtonsFrame::checkRadioAndKeyerState()
 void TxVmButtonsFrame::startVMMsg(int buttonNumber)
 {
     logMessage(QString("- startVMMsg button Number = %1").arg(buttonNumber));
-    buttonNumSent = buttonNumber;
-    if (buttonNumber >= voiceMemButtonList.count())
+    if (buttonNumber < 0 || buttonNumber >= voiceMemButtonList.count()
+            || buttonNumber >= vmKeyParamList.size())
     {
         return;
     }
+    buttonNumSent = buttonNumber;
 
-    selectedEomType = voiceKeyerCommon::VoiceCwKeyerEomTypes::Eom_None;
+    selectedEomType = txVoiceKeyer->getSelectedEomType();
 
     VoiceKeyerParams vmData;
+
+    if (voiceKeyerType == keyerTypes[VoiceKeyerId::CW_RigControl]
+            || voiceKeyerType == keyerTypes[VoiceKeyerId::PcCwKeyer])
+    {
+        vmData.setSAndPState(sAndPState);
+    }
 
     if ((voiceKeyerType == keyerTypes[VoiceKeyerId::CW_RigControl]
         || voiceKeyerType == keyerTypes[VoiceKeyerId::RigControl]
@@ -1191,7 +1199,6 @@ void TxVmButtonsFrame::startVMMsg(int buttonNumber)
     {
         vmData.setSelRadioName(selectedRadio.getLocalName());
         vmData.setRigModel(getRigModel(selectedRadio));
-        vmData.setSAndPState(sAndPState);
 
     }
 
@@ -1199,6 +1206,7 @@ void TxVmButtonsFrame::startVMMsg(int buttonNumber)
     vmData.setType(voiceKeyerType);
 
     txVoiceKeyer->readVmButtonParams(buttonNumber, vmData);
+    vmKeyParamList[buttonNumber] = vmData;
     setRepeatIndicatorOnOff(vmData.getVmRepeatFlag());
 
 
@@ -1247,8 +1255,6 @@ void TxVmButtonsFrame::startVMMsg(int buttonNumber)
         txVoiceKeyer->sendMsgNum(buttonNumSent);
         //setMessagePlayingFlag(true);
     }
-
-    selectedEomType = txVoiceKeyer->getSelectedEomType();
 
     if (selectedEomType == voiceKeyerCommon::VoiceCwKeyerEomTypes::Timer)
     {
@@ -1552,9 +1558,9 @@ void TxVmButtonsFrame::onRepeatPauseTimerTimeout()
 
     repeatPauseTimer->stop();
 
-    if (txVoiceKeyer->doRepeatFromLogger())
+    if (txVoiceKeyer && txVoiceKeyer->doRepeatFromLogger())
     {
-        if (buttonNumSent >= 0)
+        if (buttonNumSent >= 0 && buttonNumSent < vmKeyParamList.size())
         {
            if (vmKeyParamList[buttonNumSent].getVmRepeatFlag())
            {
