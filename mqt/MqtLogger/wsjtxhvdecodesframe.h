@@ -41,13 +41,13 @@ public:
     bool firstRestoreDone = false;
     bool inRestoreColumns = false;
 
+    void doPeriodTableClicked(const QModelIndex &indx);
 private:
     Ui::WSJTXHVDecodesFrame *ui;
     TSingleLogFrame *tslf = nullptr;
     QSharedPointer<HtmlDelegate> delegate;
     MinosTableView *lastHeaderRClick = nullptr;
 
-    void do_reply(QModelIndex index);
     void doHideHVColumns();
     void doHideThisColumns();
     void doHideOtherColumns();
@@ -70,6 +70,9 @@ private slots:
 
     void on_splitter_splitterMoved(int, int);
     void on_doSplitterChanges(BaseContestLog *b);
+    void do_reply(QModelIndex index);
+    void onThisPeriodTableClicked(const QModelIndex &index);
+    void onOtherPeriodTableClicked(const QModelIndex &index);
 };
 
 #endif // WSJTXHVDECODESFRAME_H

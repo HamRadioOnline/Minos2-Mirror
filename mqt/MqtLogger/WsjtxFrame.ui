@@ -22,7 +22,7 @@
      <property name="orientation">
       <enum>Qt::Orientation::Vertical</enum>
      </property>
-     <widget class="QWidget" name="layoutWidget">
+     <widget class="QFrame" name="decodeTabsFrame">
       <layout class="QVBoxLayout" name="verticalLayout_9">
        <item>
         <widget class="QLabel" name="label">
@@ -40,7 +40,7 @@
        <item>
         <widget class="QTabWidget" name="decodeTabs">
          <property name="currentIndex">
-          <number>1</number>
+          <number>0</number>
          </property>
          <widget class="QWidget" name="decodesTab">
           <attribute name="title">

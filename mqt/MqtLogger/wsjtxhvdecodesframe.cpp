@@ -24,6 +24,8 @@ WSJTXHVDecodesFrame::WSJTXHVDecodesFrame(QWidget *parent)
     , ui(new Ui::WSJTXHVDecodesFrame)
 {
     ui->setupUi(this);
+    connect(ui->otherPeriodTable, &QTableView::clicked, this, &WSJTXHVDecodesFrame::onOtherPeriodTableClicked);
+    connect(ui->thisPeriodTable, &QTableView::clicked, this, &WSJTXHVDecodesFrame::onThisPeriodTableClicked);
 }
 void WSJTXHVDecodesFrame::initialise(WsjtxFrame *wf)
 {
@@ -281,7 +283,8 @@ void WSJTXHVDecodesFrame::on_HVtableView_clicked(const QModelIndex &index)
     // Get call to log frame so it gets QRZ
 
     Callsign call;
-    decodeMessage &dc = wsjtxFrame->messages[index.row()];
+    QModelIndex sourceIndex = HVDecodesProxy_model->mapToSource(index);
+    decodeMessage &dc = wsjtxFrame->messages[sourceIndex.row() + HVdecodes_model->messageBase];
 
     if (index.column() == hvdcMessage)
     {
@@ -359,7 +362,8 @@ void WSJTXHVDecodesFrame::do_reply (QModelIndex index)
     if (wsjtxFrame->ct != cc)
         return;
 
-    decodeMessage &dc = wsjtxFrame->messages[index.row()];
+    QModelIndex sourceIndex = HVDecodesProxy_model->mapToSource(index);
+    decodeMessage &dc = wsjtxFrame->messages[sourceIndex.row() + HVdecodes_model->messageBase];
 
     trace(QString("WsjtxFrame::do_reply on %1").arg(dc.message));
 
@@ -391,3 +395,60 @@ void WSJTXHVDecodesFrame::on_doSplitterChanges(BaseContestLog *b)
         restoreSplitters();
     }
 }
+
+void WSJTXHVDecodesFrame::doPeriodTableClicked(const QModelIndex &sourceIndex)
+{
+    // Get call to log frame so it gets QRZ
+
+    decodeMessage &dc = wsjtxFrame->messages[sourceIndex.row() + HVdecodes_model->messageBase];
+    int col = sourceIndex.column();
+
+    Callsign call;
+    if (col == hvdcMessage)
+    {
+        switch (dc.mstage)
+        {
+        case emsNone:
+            break;
+        case emsFree:
+            break;
+        default:
+            call = dc.fromCall;
+            break;
+        }
+        if (call == wsjtxFrame->decoder.getMyCall())
+        {
+            call = dc.toCall;
+        }
+    }
+    // BUT we don't show these...
+    else if (col == hvdcFromCall || col == hvdcFromGrid)
+    {
+        call = dc.fromCall;
+    }
+    else if (col == hvdcToCall || col == hvdcToGrid)
+    {
+        call = dc.toCall;
+    }
+    if (!call.getFullCall().isEmpty())
+    {
+        if (call != wsjtxFrame->decoder.getMyCall())
+        {
+            TSingleLogFrame *tslf = LogContainer->getCurrentLogFrame();
+            tslf->transferFromWSJTX(call.getFullCall());
+        }
+    }
+
+}
+void WSJTXHVDecodesFrame::onThisPeriodTableClicked(const QModelIndex &index)
+{
+    QModelIndex sourceIndex = thisDecodesProxy_model->mapToSource(index);
+    doPeriodTableClicked(sourceIndex);
+}
+
+void WSJTXHVDecodesFrame::onOtherPeriodTableClicked(const QModelIndex &index)
+{
+    QModelIndex sourceIndex = otherDecodesProxy_model->mapToSource(index);
+    doPeriodTableClicked(sourceIndex);
+}
+

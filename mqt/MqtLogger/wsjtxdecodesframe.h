@@ -38,7 +38,6 @@ private:
     TSingleLogFrame *tslf = nullptr;
     QSharedPointer<HtmlDelegate> delegate;
 
-    void do_reply(QModelIndex index);
     void doHideColumns();
 private slots:
     void on_sectionResized(int, int , int);
@@ -51,6 +50,7 @@ private slots:
 
     void on_doColumnChanges(BaseContestLog *b);
     void on_AfterLogContact(BaseContestLog *c);
+    void do_reply(QModelIndex index);
 
 };
 

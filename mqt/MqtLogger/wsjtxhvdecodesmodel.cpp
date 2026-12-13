@@ -184,6 +184,10 @@ void WSJTXHVDecodesModel::rx_df (int df)
 
 QVariant WSJTXHVDecodesModel::data (QModelIndex const& pindex, int role) const
 {
+    if (!messages)
+    {
+        return QVariant();
+    }
     const decodeMessage &msg = messages->at(messageBase + pindex.row());
     if (role == Qt::BackgroundRole)
     {
@@ -201,13 +205,12 @@ QVariant WSJTXHVDecodesModel::data (QModelIndex const& pindex, int role) const
         case hvdcSnr:
         case hvdcMessage:
         {
-            auto message = data (index(pindex.row(), hvdcMessage)).toString ();
             if (msg.txrx == eTX)
             {
                 c = QColor(Qt::yellow);
             }
             else if (base_call_re_.pattern ().size ()
-                     && message.contains (base_call_re_))
+                     && msg.message.contains (base_call_re_))
             {
                 // my call in message - colour red(ish)
                 c = QColor(0x00FF80C0).lighter(115);
@@ -249,45 +252,67 @@ QVariant WSJTXHVDecodesModel::data (QModelIndex const& pindex, int role) const
     }
     if (role == Qt::DisplayRole)
     {
+        QString line;
+        QColor fcolor;
+        if (base_call_re_.pattern ().size ()
+            && msg.message.contains (base_call_re_))
+        {
+            fcolor = Qt::white;
+        }
         switch (pindex.column())
         {
         case hvdcTime:
-            return msg.time.toString ("hh:mm:ss");
+            line = msg.time.toString ("hh:mm:ss");
+            break;
         case hvdcSnr:
-            return QString::number(msg.snr);
+            line =  QString::number(msg.snr);
+            break;
         case hvdcDT:
-            return QString::number (static_cast<double>( msg.delta_time));
+            line =  QString::number (static_cast<double>( msg.delta_time));
+            break;
         case hvdcDF:
-            return QString::number(msg.delta_frequency);
+            line =  QString::number(msg.delta_frequency);
+            break;
         case hvdcMd:
-            return msg.mode;
+            line =  msg.mode;
+            break;
         case hvdcSeq:
-            return msg.getMStage();
+            line =  msg.getMStage();
+            break;
 
         case hvdcPoints:
         {
             if (msg.txrx == eTX)
-                return "";
+            {
+                line = "";
+                break;
+            }
             bool highlight = false;
 
             if (msg.mstage != emsCQ && msg.mstage != emsGrid && msg.mstage != ems73 && msg.mstage != emsRRR )
             {
-                return "";
+                line = "";
+                break;
             }
 
             if (msg.fromCsret == ERR_DUPCS)
             {
-                return "(wkd)";
+                line = "(wkd)";
+                break;
             }
             if ((msg.mstage == ems73 || msg.mstage == emsRRR))
             {
                 if (msg.toCall.getFullCall() == call_ )
                 {
-                    return "";
+                    line = "";
+                    break;
                 }
             }
             if (msg.points <= 0)
-                return "";
+            {
+                line = "";
+                break;
+            }
             QString points = QString::number(msg.points);
 
             if (msg.bonus)
@@ -300,31 +325,45 @@ QVariant WSJTXHVDecodesModel::data (QModelIndex const& pindex, int role) const
                 highlight = true;
                 points += " (m*" + QString::number(msg.mults) + ")";
             }
-            QString pts = (highlight?HtmlFontColour(Qt::red):QString()) + points;
-            return  pts;
+            line = points;
+            if (highlight && fcolor != Qt::white)
+            {
+                fcolor = Qt::red;
+            }
+            return  line;
         }
         case hvdcBearing:
             if (msg.txrx == eTX)
-                return "";
+            {
+                line = "";
+                break;
+            }
 
             if (msg.mstage != emsCQ && msg.mstage != emsGrid && msg.mstage != ems73 && msg.mstage != emsRRR)
             {
-                return "";
+                line = "";
+                break;
             }
             if (msg.points <= 0)
             {
-                return "";
+                line = "";
+                break;
             }
             if (msg.fromCsret == ERR_DUPCS)
             {
-                return "";
+                line = "";
+                break;
             }
-            return QString::number(msg.bearing);
+            line = QString::number(msg.bearing);
+            break;
 
         case hvdcFromCall:
         {
             if (msg.txrx == eTX)
-                return "";
+            {
+                line = "";
+                break;
+            }
 
             QString call = msg.fromCall.getFullCall();
 
@@ -335,18 +374,25 @@ QVariant WSJTXHVDecodesModel::data (QModelIndex const& pindex, int role) const
                 col = HtmlFontColour(Qt::gray);
                 call = col + call + HtmlFontColour(Qt::black);
             }
-            return call;
+            line = call;
         }
-
+        break;
 
         case hvdcFromGrid:
             if (msg.txrx == eTX)
-                return "";
-            return msg.fromGrid.getLoc();
+            {
+                line = "";
+                break;
+            }
+            line = msg.fromGrid.getLoc();
+            break;
         case hvdcToCall:
         {
             if (msg.txrx == eTX)
-                return "";
+            {
+                line = "";
+                break;
+            }
 
             QString call = msg.toCall.getFullCall();
             bool worked = msg.toCsret == ERR_DUPCS;
@@ -356,17 +402,28 @@ QVariant WSJTXHVDecodesModel::data (QModelIndex const& pindex, int role) const
                 col = HtmlFontColour(Qt::gray);
                 call = col + call + HtmlFontColour(Qt::black);
             }
-            return call;
+            line = call;
+            break;
         }
         case hvdcToGrid:
             if (msg.txrx == eTX)
-                return "";
-            return msg.toGrid.getLoc();
+            {
+                line = "";
+                break;
+            }
+            line = msg.toGrid.getLoc();
+            break;
 
         case hvdcMessage:
-            return escapeXML( msg.message );
+            line = escapeXML( msg.message );
+            break;
 
         }
+        if (!line.isEmpty() && fcolor != QColor(0, 0, 0, 0))
+        {
+            line = HtmlFontColour(fcolor) + "<b>" + line;
+        }
+        return line;
     }
 
     return QVariant();

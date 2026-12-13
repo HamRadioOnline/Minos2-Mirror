@@ -3454,6 +3454,7 @@ void QSOLogFrame::transferFromWSJTX(QString call)
     {
         onQrzButtonClicked();
     }
+    MinosLoggerEvents::SendCallsignLookup(contest, ui->CallsignFrame->getTextEditEdit()->text());
 }
 void QSOLogFrame::transferFromQrz(QString callsign, QString locator, QString name)
 {

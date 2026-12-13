@@ -54,7 +54,7 @@ WsjtxFrame::WsjtxFrame(TSingleLogFrame *parent) :
     int cmr = 2;
     int cmb = 0;
 
-    adjustMargins(ui->decodeTabs->layout(), ls, cml, cmt, cmr, cmb);
+    adjustMargins(ui->decodeTabsFrame->layout(), ls, cml, cmt, cmr, cmb);
     adjustMargins(ui->wframe->layout(), ls, cml, cmt, cmr, cmb);
     removeFrameBoxes(ui->wframe->layout());
     ui->decodeTabs->setCurrentIndex(0);
@@ -669,10 +669,10 @@ void WsjtxFrame::on_testButton_clicked()
 
             decode_added(true, "test", now, -14, 0, 0, "FT8", "CQ M/ZL1DRI", false, true);
 
-            decode_added(true, "test", now, -14, 0, 0, "FT8", "G0XYZ K1ABC -19", false, true);
+            decode_added(true, "test", now, -14, 0, 0, "FT8", "G1YBB/P K1ABC -19", false, true);
             decode_added(true, "test", now, -14, 0, 0, "FT8", "<G4ABC> <PA9XYZ> R 580071 JO22DB", false, true);
 
-            decode_added(true, "test", now, -14, 0, 0, "FT8", "G0GJV M0GXZ IO92", false, true);
+            decode_added(true, "test", now, -14, 0, 0, "FT8", "G0GJV G1YBB/P IO92", false, true);
             decode_added(true, "test", now, -2, 0, 0, "FT8", "G0GJV G8KWX -19", false, true);
             decode_added(true, "test", now, -1, 0, 0, "FT8", "G0GJV G3ZPB IO91", false, true);
             decode_added(true, "test", now, -1, 0, 0, "FT8", "G0GJV G3ZPB RR73", false, true);
