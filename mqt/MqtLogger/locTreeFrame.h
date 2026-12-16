@@ -23,7 +23,7 @@ public:
     void reInitialiseLocators();
     void setContest(BaseContestLog *contest);
     void setBand(QString band);
-
+    void onSetFont();
 private:
     Ui::LocTreeFrame *ui;
     QSharedPointer<HtmlDelegate> delegate;

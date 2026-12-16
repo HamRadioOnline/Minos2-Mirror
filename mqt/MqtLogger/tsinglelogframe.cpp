@@ -218,6 +218,7 @@ void TSingleLogFrame::createScreenComponents()
 
 
     QSOListFrame = new QSOTableFrame(this);
+    QSOListFrame->initialise();
     QSOListFrame->setObjectName(QStringLiteral("QSOListFrame"));
     QSOListFrame->setFocusPolicy(Qt::ClickFocus);
     QSOListFrame->setFrameShape(QFrame::NoFrame);

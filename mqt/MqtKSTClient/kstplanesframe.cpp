@@ -27,7 +27,7 @@ KSTPlanesFrame::KSTPlanesFrame(QWidget *parent)
 
     ui->planesView->setModel(&kstPlanesFilterModel);
 
-    PlanesDelegate = QSharedPointer<HtmlDelegate>( new HtmlDelegate("PlanesDelegate", 1.0, mainWindow->getLcf()/100.0, this)) ;
+    PlanesDelegate = QSharedPointer<HtmlDelegate>( new HtmlDelegate("PlanesDelegate", 1.0, mainWindow->getLcf()/100.0, font())) ;
     ui->planesView->setItemDelegate(PlanesDelegate.data());
     kstPlanesModel.delegate = PlanesDelegate;
 

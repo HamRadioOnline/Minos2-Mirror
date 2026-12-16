@@ -29,7 +29,7 @@ KSTMsgFrame::KSTMsgFrame(QWidget *parent)
     ui->messageFilter->setFocus();
     ui->messageTable->horizontalHeader()->setStretchLastSection(true);
 
-    messageDelegate = QSharedPointer<HtmlDelegate>( new HtmlDelegate("messageDelegate", 1.0, mainWindow->getLcf()/100.0, this)) ;
+    messageDelegate = QSharedPointer<HtmlDelegate>( new HtmlDelegate("messageDelegate", 1.0, mainWindow->getLcf()/100.0, font())) ;
     ui->messageTable->setItemDelegate(messageDelegate.data());
     kstMessageModel.delegate = messageDelegate;
 

@@ -6,7 +6,7 @@
 
 const int checkInterval = 10;
 TStatsDispFrame::TStatsDispFrame(QWidget *parent) :
-    MinosPanel(parent),
+    QFrame(parent),
     ui(new Ui::TStatsDispFrame),
     ct(nullptr), lastCheckTime(QDateTime::currentDateTime().addSecs(-1000)),
     suppressPeriodChange(false)
@@ -27,6 +27,11 @@ void TStatsDispFrame::setContest( LoggerContestLog *pct )
 }
 
 void TStatsDispFrame::setBand(QString /*band*/)
+{
+
+}
+
+void TStatsDispFrame::onSetFont()
 {
 
 }

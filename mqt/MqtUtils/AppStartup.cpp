@@ -552,6 +552,7 @@ void appStartup(const QString &pappName)
 
 void setAppFont()
 {
+    // called at start in "main"
     RegSettings settings;
     QVariant qfont = settings.getSettings().value( "font" );
     if ( qfont == QVariant() )
@@ -578,6 +579,7 @@ void setAppFont()
 
 void setAppFont(QString fs)
 {
+    // called on start from command reader
     if (fs.startsWith("Font "))
     {
         fs.remove(0, 5);

@@ -64,10 +64,10 @@ class DXCCFrame : public QFrame
     QMenu columnsMenu;
     bool inRestoreColumns = false;
     TSingleLogFrame *tslf = nullptr;
-
 public:
     explicit DXCCFrame(StackedInfoFrame  *parent);
     ~DXCCFrame() override;
+    void onSetFont();
 
     void setContest(LoggerContestLog *contest);
     void setBand(QString band);

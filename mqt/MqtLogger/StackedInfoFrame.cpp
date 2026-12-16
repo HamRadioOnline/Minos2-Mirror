@@ -123,6 +123,21 @@ void StackedInfoFrame::setCurrentFrameType(QString s)
         ui->infoCombo->setCurrentText(s);
     }
 }
+void StackedInfoFrame::onSetFont()
+{
+
+    if (dxccFrame)
+        dxccFrame->onSetFont();
+    else if (districtFrame)
+        districtFrame->onSetFont();
+    else if (statsFrame)
+        statsFrame->onSetFont();
+    else if (locFrame)
+        locFrame->onSetFont();
+    else if (locTreeFrame)
+        locTreeFrame->onSetFont();
+
+}
 
 void StackedInfoFrame::setTabVisibility()
 {
@@ -252,10 +267,22 @@ void StackedInfoFrame::onInfoComboCurrentIndexChanged(int /*arg1*/)
     }
     setTabVisibility();
     stackMargins();
-    delayedAction(this, [this]() {
-        on_ShowAuxHeaders();
+
+    // force setFont to propagate
+    QFont f = font();
+    currStackFrame->setFont(f);
+    update();
+    QList<QWidget *> l = currStackFrame->findChildren<QWidget *>();
+
+    for ( auto const &object: QASCONST(l) )
+    {
+        object->setFont(f);
+        object->update();
     }
-    );
+
+    update();
+    onSetFont();
+    on_ShowAuxHeaders();
 }
 
 void StackedInfoFrame::stackMargins()

@@ -21,6 +21,18 @@ WSJTXDecodesFrame::WSJTXDecodesFrame(QWidget *parent)
 {
     ui->setupUi(this);
 }
+void WSJTXDecodesFrame::onSetFont()
+{
+    QString sf = font().toString();
+    int lcf;
+    TContestApp::getContestApp() ->getIntDisplayProfile(edpListCompression, lcf);
+    delegate = QSharedPointer<HtmlDelegate> (new HtmlDelegate("WsjtxFrame", 1.0, lcf/100.0, font()));
+    ui->decodes_table_view_->setItemDelegate( delegate.data());
+
+    QSize ms = delegate->docSize("XX");
+    ui->decodes_table_view_->verticalHeader()->setDefaultSectionSize(ms.height() *5/4);
+    ui->decodes_table_view_->verticalHeader()->setMinimumSectionSize(10);
+}
 void WSJTXDecodesFrame::initialise(WsjtxFrame *wf)
 {
     wsjtxFrame = wf;
@@ -30,16 +42,7 @@ void WSJTXDecodesFrame::initialise(WsjtxFrame *wf)
     ui->decodes_table_view_->horizontalHeader()->setContextMenuPolicy( Qt::CustomContextMenu );
     ui->decodes_table_view_->horizontalHeader()->setSectionsMovable(true);
     connect( ui->decodes_table_view_->horizontalHeader(), &QHeaderView::customContextMenuRequested, this, &WSJTXDecodesFrame::ondecodes_table_view__customContextMenuRequested );
-    int lcf;
-    TContestApp::getContestApp() ->getIntDisplayProfile(edpListCompression, lcf);
-    delegate = QSharedPointer<HtmlDelegate> (new HtmlDelegate("WsjtxFrame", 1.0, lcf/100.0, this));
-    ui->decodes_table_view_->setItemDelegate( delegate.data());
-
-
-    QSize ms = delegate->docSize("XX");
-    ui->decodes_table_view_->verticalHeader()->setDefaultSectionSize(ms.height() *5/4);
-    ui->decodes_table_view_->verticalHeader()->setMinimumSectionSize(10);
-
+    onSetFont();
     ui->decodes_table_view_->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
 
     ui->decodes_table_view_->horizontalHeader ()->setStretchLastSection (true);

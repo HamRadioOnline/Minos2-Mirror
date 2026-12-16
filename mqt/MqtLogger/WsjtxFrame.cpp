@@ -63,6 +63,11 @@ WsjtxFrame::~WsjtxFrame()
 {
     delete ui;
 }
+void WsjtxFrame::onSetFont()
+{
+    ui->decodesFrame->onSetFont();
+    ui->HVFrame->onSetFont();
+}
 void WsjtxFrame::on_halt_tx_button__clicked()
 {
     trace("WsjtxFrame::on_halt_tx_button__clicked do_halt_tx");
@@ -375,6 +380,7 @@ void WsjtxFrame::update_status (QString const& id, Frequency f, QString const& m
 
         lastTx =  &messages.last();
 
+        ui->HVFrame->setTX(lastTx);
         ui->decodesFrame->decodes_model_->add_decode ();
         ui->HVFrame->HVdecodes_model->add_decode ();
         ui->decodesFrame->scrollToBottom ();

@@ -9,6 +9,7 @@
 class BaseContestLog;
 class TSingleLogFrame;
 class MinosTableView;
+class decodeMessage;
 class WsjtxFrame;
 class WSJTXHVDecodesModel;
 class WSJTXHVDecodesProxyModel;
@@ -42,6 +43,8 @@ public:
     bool inRestoreColumns = false;
 
     void doPeriodTableClicked(const QModelIndex &indx);
+    void setTX(decodeMessage *tx);
+    void onSetFont();
 private:
     Ui::WSJTXHVDecodesFrame *ui;
     TSingleLogFrame *tslf = nullptr;

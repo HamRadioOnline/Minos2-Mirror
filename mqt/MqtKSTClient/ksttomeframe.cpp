@@ -24,7 +24,7 @@ KSTTomeFrame::KSTTomeFrame(QWidget *parent)
     ui->meepTable->setModel(&kstMeepFilterModel);
     ui->meepTable->horizontalHeader()->setStretchLastSection(true);
 
-    meepDelegate = QSharedPointer<HtmlDelegate>( new HtmlDelegate("meepDelegate", 1.0, mainWindow->getLcf()/100.0, this)) ;
+    meepDelegate = QSharedPointer<HtmlDelegate>( new HtmlDelegate("meepDelegate", 1.0, mainWindow->getLcf()/100.0, font())) ;
     ui->meepTable->setItemDelegate(meepDelegate.data());
 
     QHeaderView *verticalHeader = ui->meepTable->verticalHeader();

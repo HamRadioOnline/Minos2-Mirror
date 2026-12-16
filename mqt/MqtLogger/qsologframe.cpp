@@ -1407,7 +1407,8 @@ void QSOLogFrame::onSA6FAXLoc(QString id)
             SA6FAXLoc = LogContainer->n1mmBroadcast->lastResponse.locator;
             ui->locXferButton->setText(QString("%1 %2").arg(SA6FAXLoc, getFKeyLabel(11)));
         }
-        ui->locXferButton->setEnabled(ui->locXferButton->text()[0] != '_');
+        QString temp = ui->locXferButton->text();
+        ui->locXferButton->setEnabled(temp.at(0) != '_');
     }
 }
 void QSOLogFrame::on_MatchXferButton_clicked()

@@ -37,8 +37,8 @@ public:
 
     void insertRow(int rowNum);
     void restoreQSOTableColumns();
-    virtual void setPanelFont() override;
 
+    void initialise();
 private:
     Ui::QSOTableFrame *ui;
     BaseContestLog *contest = nullptr;
@@ -56,6 +56,7 @@ private:
     void saveQSOTableColumns();
     void QSOTreeSelectContact( QSharedPointer<BaseContact> lct );
 
+    virtual void onSetFont() override;
 private slots:
     void viewColumn();
     void on_AfterSelectContact(QSharedPointer<BaseContact> lct, BaseContestLog *ct);

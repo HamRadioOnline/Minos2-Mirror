@@ -36,7 +36,7 @@ KSTCallsFrame::KSTCallsFrame(QWidget *parent)
     ui->CSTable ->setModel(&kstCallFilterModel);
     ui->CSTable->horizontalHeader()->setStretchLastSection(true);
 
-    CSDelegate = QSharedPointer<HtmlDelegate>( new HtmlDelegate("CSDelegate", 1.0, mainWindow->getLcf()/100.0, this)) ;
+    CSDelegate = QSharedPointer<HtmlDelegate>( new HtmlDelegate("CSDelegate", 1.0, mainWindow->getLcf()/100.0, font())) ;
     ui->CSTable->setItemDelegate(CSDelegate.data());
     kstCallModel.delegate = CSDelegate;
 

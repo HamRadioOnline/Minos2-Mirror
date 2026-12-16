@@ -10,7 +10,7 @@ namespace Ui {
 class TClockFrame;
 }
 
-class TClockFrame : public MinosPanel
+class TClockFrame : public QFrame
 {
     Q_OBJECT
 

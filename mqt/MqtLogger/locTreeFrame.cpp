@@ -11,10 +11,7 @@ LocTreeFrame::LocTreeFrame(QWidget *parent) :
 {
     ui->setupUi(this);
 
-    int lcf;
-    TContestApp::getContestApp() ->getIntDisplayProfile(edpListCompression, lcf);
-    delegate = QSharedPointer<HtmlDelegate> (new HtmlDelegate("LocTreeFramw", 1.0, lcf/100.0, this));
-    ui->LocTree->setItemDelegate(delegate.data());
+    onSetFont();
 }
 LocTreeFrame::~LocTreeFrame()
 {
@@ -36,6 +33,14 @@ void LocTreeFrame::setBand(QString cband)
 {
     band = cband;
     reInitialiseLocators();
+}
+
+void LocTreeFrame::onSetFont()
+{
+    int lcf;
+    TContestApp::getContestApp() ->getIntDisplayProfile(edpListCompression, lcf);
+    delegate = QSharedPointer<HtmlDelegate> (new HtmlDelegate("LocTreeFramw", 1.0, lcf/100.0, font()));
+    ui->LocTree->setItemDelegate(delegate.data());
 }
 
 void LocTreeFrame::reInitialiseLocators()

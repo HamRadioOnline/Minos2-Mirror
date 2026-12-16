@@ -1,13 +1,18 @@
 #include <QApplication>
 #include <QSettings>
+#include <QList>
 
 #include "AppStartup.h"
-#include "delayedaction.h"
+#include "QtUtils.h"
+//#include "delayedaction.h"
 #include "minospanel.h"
+
 
 MinosPanel::MinosPanel(QWidget *parent ) : QFrame(parent)
 {
-    connect(&appStart, &AppStart::fontChanged, this, &MinosPanel::onSetFont);
+    connect(&appStart, &AppStart::fontChanged,
+            this, &MinosPanel::onFontChanged,
+            Qt::QueuedConnection);
 }
 
 void MinosPanel::setPanelFont()
@@ -15,23 +20,28 @@ void MinosPanel::setPanelFont()
     panelFont = QApplication::font();
     int pfontSize = panelFont.pointSize();
     int newSize = (pfontSize * fontsize)/100.0;
-    panelFont.setPointSize(newSize);
-
-    delayedAction(this, [=]()
+    int cursize = font().pointSize();
+    if (newSize != cursize)
     {
-        setFont( panelFont );   // WHICH SHOULD PROPAGATE - but doesn't
+        panelFont.setPointSize(newSize);
+        setFont(panelFont);
+        update();
 
-        QList<QWidget *> widgets = findChildren<QWidget *>();
-        foreach(QWidget *w, widgets)
+        // force setFont to propagate
+        QList<QWidget *> l = findChildren<QWidget *>();
+
+        for ( auto const &object: QASCONST(l) )
         {
-            w->setFont(panelFont);
-            w->update();
+            object->setFont(panelFont);
+            object->update();
         }
-
-    });
-
+        onSetFont();
+    }
  }
-
+void MinosPanel::onFontChanged()
+{
+    setPanelFont();
+}
 void MinosPanel::setFontsize(int newFontsize)
 {
     fontsize = newFontsize;
@@ -46,12 +56,5 @@ QFont MinosPanel::getPanelFont() const
     return panelFont;
 }
 
-void MinosPanel::setPanelFont(QFont &f)
-{
-    panelFont = f;
-}
-
 void MinosPanel::onSetFont()
-{
-    setPanelFont();
-}
+{ }

@@ -13,15 +13,15 @@ public:
     int getFontsize() const;
 
     QFont getPanelFont() const;
-    void setPanelFont(QFont &f);
 
     void setFontsize(int newFontsize);
+    virtual void onSetFont();
 
+private slots:
+    void onFontChanged();
 private:
     int fontsize = 100;
     QFont panelFont;
-private slots:
-    void onSetFont();
 };
 
 #endif // MINOSPANEL_H

@@ -33,37 +33,41 @@ static QVector<ContList> contlist =
         ContList("NA", false)
 };
 
-DXCCFrame::DXCCFrame(StackedInfoFrame *parent) :
-    QFrame(parent),
-    tslf(parent->tslf),
-    ui(new Ui::DXCCFrame)
+void DXCCFrame::onSetFont()
 {
-    ui->setupUi(this);
-    ui->DXCCTable->horizontalHeader()->setContextMenuPolicy( Qt::CustomContextMenu );
-    ui->DXCCTable->horizontalHeader()->setSectionsMovable(true);
-
-    connect( ui->DXCCTable->horizontalHeader(), &QHeaderView::customContextMenuRequested, this, &DXCCFrame::onDXCCGrid_customContextMenuRequested );
-    connect( ui->DXCCTable->horizontalHeader(), &QHeaderView::sectionMoved, this, &DXCCFrame::onDXCCGrid_sectionMoved);
-    connect( ui->DXCCTable->horizontalHeader(), &QHeaderView::sectionResized, this, &DXCCFrame::on_sectionResized);
-
-    proxyModel.setSourceModel(&model);
-    ui->DXCCTable->setModel(&proxyModel);
-
     int lcf;
-    TContestApp::getContestApp() ->getIntDisplayProfile(edpListCompression, lcf);
-    delegate = QSharedPointer<HtmlDelegate>(new HtmlDelegate("DXCCFrame", 1.0, lcf/100.0, this));
+    TContestApp::getContestApp()->getIntDisplayProfile(edpListCompression, lcf);
+    delegate = QSharedPointer<HtmlDelegate>(
+        new HtmlDelegate("DXCCFrame", 1.0, lcf / 100.0, font()));
     model.delegate = delegate;
 
-    ui->DXCCTable->setItemDelegate( delegate.data() );
+    ui->DXCCTable->setItemDelegate(delegate.data());
     QSize ms = delegate->docSize("XX");
-    ui->DXCCTable->verticalHeader()->setDefaultSectionSize(ms.height() );
-
-    createColumnsMenu(columnsMenu, &model, this,
-              [=]{
-                    viewColumn();
-              });
-    connect(&MinosLoggerEvents::mle, &MinosLoggerEvents::doColumnChanges, this, &DXCCFrame::on_doColumnChanges);
-
+    ui->DXCCTable->verticalHeader()->setDefaultSectionSize(ms.height());
+}
+DXCCFrame::DXCCFrame(StackedInfoFrame *parent)
+    : QFrame(parent), tslf(parent->tslf), ui(new Ui::DXCCFrame) {
+    ui->setupUi(this);
+    ui->DXCCTable->horizontalHeader()->setContextMenuPolicy(
+        Qt::CustomContextMenu);
+    ui->DXCCTable->horizontalHeader()->setSectionsMovable(true);
+    
+    connect(ui->DXCCTable->horizontalHeader(),
+            &QHeaderView::customContextMenuRequested, this,
+            &DXCCFrame::onDXCCGrid_customContextMenuRequested);
+    connect(ui->DXCCTable->horizontalHeader(), &QHeaderView::sectionMoved, this,
+            &DXCCFrame::onDXCCGrid_sectionMoved);
+    connect(ui->DXCCTable->horizontalHeader(), &QHeaderView::sectionResized, this,
+            &DXCCFrame::on_sectionResized);
+    
+    proxyModel.setSourceModel(&model);
+    ui->DXCCTable->setModel(&proxyModel);
+    
+    onSetFont();
+    
+    createColumnsMenu(columnsMenu, &model, this, [=] { viewColumn(); });
+    connect(&MinosLoggerEvents::mle, &MinosLoggerEvents::doColumnChanges, this,
+            &DXCCFrame::on_doColumnChanges);
 }
 void DXCCFrame::viewColumn()
 {

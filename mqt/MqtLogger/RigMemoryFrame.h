@@ -68,7 +68,7 @@ public:
     QString text;
     QColor colour = Qt::black;
 };
-class RigMemoryFrame : public MinosPanel
+class RigMemoryFrame : public QFrame
 {
     Q_OBJECT
 
@@ -80,7 +80,7 @@ class RigMemoryFrame : public MinosPanel
     bool inRestoreColumns = false;
     bool inSendMemoryUpdates = false;
     TSingleLogFrame *tslf = nullptr;
-
+    void onSetFont();
 public:
     explicit RigMemoryFrame(StackedInfoFrame *parent);
     ~RigMemoryFrame();

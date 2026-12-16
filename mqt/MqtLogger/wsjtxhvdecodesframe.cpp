@@ -27,6 +27,25 @@ WSJTXHVDecodesFrame::WSJTXHVDecodesFrame(QWidget *parent)
     connect(ui->otherPeriodTable, &QTableView::clicked, this, &WSJTXHVDecodesFrame::onOtherPeriodTableClicked);
     connect(ui->thisPeriodTable, &QTableView::clicked, this, &WSJTXHVDecodesFrame::onThisPeriodTableClicked);
 }
+void WSJTXHVDecodesFrame::onSetFont()
+{
+    int lcf;
+    TContestApp::getContestApp() ->getIntDisplayProfile(edpListCompression, lcf);
+    delegate = QSharedPointer<HtmlDelegate> (new HtmlDelegate("WsjtxFrame", 1.0, lcf/100.0, font()));
+    ui->HVtableView->setItemDelegate( delegate.data());
+
+    QSize ms = delegate->docSize("XX");
+    ui->HVtableView->verticalHeader()->setDefaultSectionSize(ms.height() *5/4);
+    ui->HVtableView->verticalHeader()->setMinimumSectionSize(10);
+
+    ui->thisPeriodTable->setItemDelegate( delegate.data());
+    ui->thisPeriodTable->verticalHeader()->setDefaultSectionSize(ms.height() *5/4);
+    ui->thisPeriodTable->verticalHeader()->setMinimumSectionSize(10);
+
+    ui->otherPeriodTable->setItemDelegate( delegate.data());
+    ui->otherPeriodTable->verticalHeader()->setDefaultSectionSize(ms.height() *5/4);
+    ui->otherPeriodTable->verticalHeader()->setMinimumSectionSize(10);
+}
 void WSJTXHVDecodesFrame::initialise(WsjtxFrame *wf)
 {
     wsjtxFrame = wf;
@@ -37,14 +56,7 @@ void WSJTXHVDecodesFrame::initialise(WsjtxFrame *wf)
     ui->HVtableView->horizontalHeader()->setContextMenuPolicy( Qt::CustomContextMenu );
     ui->HVtableView->horizontalHeader()->setSectionsMovable(true);
     connect( ui->HVtableView->horizontalHeader(), &QHeaderView::customContextMenuRequested, this, &WSJTXHVDecodesFrame::onHVtableView_customContextMenuRequested );
-    int lcf;
-    TContestApp::getContestApp() ->getIntDisplayProfile(edpListCompression, lcf);
-    delegate = QSharedPointer<HtmlDelegate> (new HtmlDelegate("WsjtxFrame", 1.0, lcf/100.0, this));
-    ui->HVtableView->setItemDelegate( delegate.data());
-
-    QSize ms = delegate->docSize("XX");
-    ui->HVtableView->verticalHeader()->setDefaultSectionSize(ms.height() *5/4);
-    ui->HVtableView->verticalHeader()->setMinimumSectionSize(10);
+    onSetFont();
 
     ui->HVtableView->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
 
@@ -69,11 +81,6 @@ void WSJTXHVDecodesFrame::initialise(WsjtxFrame *wf)
     ui->thisPeriodTable->horizontalHeader()->setSectionsMovable(true);
     connect( ui->thisPeriodTable->horizontalHeader(), &QHeaderView::customContextMenuRequested, this, &WSJTXHVDecodesFrame::onThisTableView_customContextMenuRequested );
 
-    ui->thisPeriodTable->setItemDelegate( delegate.data());
-
-    ui->thisPeriodTable->verticalHeader()->setDefaultSectionSize(ms.height() *5/4);
-    ui->thisPeriodTable->verticalHeader()->setMinimumSectionSize(10);
-
     ui->thisPeriodTable->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
 
     ui->thisPeriodTable->horizontalHeader ()->setStretchLastSection (true);
@@ -90,11 +97,6 @@ void WSJTXHVDecodesFrame::initialise(WsjtxFrame *wf)
     ui->otherPeriodTable->horizontalHeader()->setContextMenuPolicy( Qt::CustomContextMenu );
     ui->otherPeriodTable->horizontalHeader()->setSectionsMovable(true);
     connect( ui->otherPeriodTable->horizontalHeader(), &QHeaderView::customContextMenuRequested, this, &WSJTXHVDecodesFrame::onOtherableView_customContextMenuRequested );
-
-    ui->otherPeriodTable->setItemDelegate( delegate.data());
-
-    ui->otherPeriodTable->verticalHeader()->setDefaultSectionSize(ms.height() *5/4);
-    ui->otherPeriodTable->verticalHeader()->setMinimumSectionSize(10);
 
     ui->otherPeriodTable->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
 
@@ -153,7 +155,10 @@ void WSJTXHVDecodesFrame::scrollToTop()
     ui->thisPeriodTable->scrollToTop();
     ui->otherPeriodTable->scrollToTop();
 }
-
+void WSJTXHVDecodesFrame::setTX(decodeMessage *tx)
+{
+    ui->TXLabel->setText(tx->message);
+}
 void WSJTXHVDecodesFrame::doTimeChange()
 {
     HVdecodes_model->doTimeChange();

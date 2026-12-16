@@ -188,19 +188,26 @@ LocFrame::LocFrame(QWidget *parent) :
     ui->setupUi(this);
 
     currentCentre = "IO91";
-
-    int lcf;
-    TContestApp::getContestApp() ->getIntDisplayProfile(edpListCompression, lcf);
-    delegate = QSharedPointer<HtmlDelegate> (new HtmlDelegate("LocFrame", 1.0, lcf/100.0, this));
-    ui->LocView->setItemDelegate(delegate.data());
-
     model = new LocGridModel();
-    model->delegate = delegate;
-    ui->LocView->setModel(model);
 
+    onSetFont();
+    ui->LocView->setModel(model);
     connect(ui->LocView, &MinosTableView::minosViewScrolled, this, &LocFrame::on_minosViewScrolled);
 }
+void LocFrame::onSetFont()
+{
+    int lcf;
+    TContestApp::getContestApp() ->getIntDisplayProfile(edpListCompression, lcf);
+    delegate = QSharedPointer<HtmlDelegate> (new HtmlDelegate("LocFrame", 1.0, lcf/100.0, font()));
+    ui->LocView->setItemDelegate(delegate.data());
 
+    model->beginReset();
+    model->delegate = delegate;
+    model->endReset();
+
+    ui->LocView->resizeColumnsToContents();
+    ui->LocView->resizeRowsToContents();
+}
 LocFrame::~LocFrame()
 {
     delete ui;

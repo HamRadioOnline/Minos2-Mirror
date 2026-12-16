@@ -73,7 +73,7 @@ class WsjtxFrame : public MinosPanel
 
 public:
     explicit WsjtxFrame(TSingleLogFrame *parent);
-    ~WsjtxFrame();
+    virtual ~WsjtxFrame();
 
     void setContest(BaseContestLog *c);
     BaseContestLog *ct = nullptr;
@@ -83,6 +83,7 @@ public:
     QVector<decodeMessage> messages;
     int decodeStartSize = 0;
 
+    virtual void onSetFont();
 private:
     Ui::WsjtxFrame *ui;
     TSingleLogFrame *tslf = nullptr;

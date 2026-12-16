@@ -11,7 +11,7 @@ namespace Ui {
 class TStatsDispFrame;
 }
 
-class TStatsDispFrame : public MinosPanel
+class TStatsDispFrame : public QFrame
 {
     Q_OBJECT
 
@@ -22,6 +22,7 @@ public:
     void reInitialiseStats();
     void setContest(LoggerContestLog *ct );
     void setBand(QString band);
+    void onSetFont();
 
 private slots:
     void on_P1Edit_valueChanged(int arg1);

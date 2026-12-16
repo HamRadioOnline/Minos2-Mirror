@@ -16,7 +16,9 @@ QSOTableFrame::QSOTableFrame(QWidget *parent)
     , ui(new Ui::QSOTableFrame)
 {
     ui->setupUi(this);
-
+}
+void QSOTableFrame::initialise()
+{
     QVBoxLayout *ListV = new QVBoxLayout(this);
     ListV->setSpacing(0);
     ListV->setObjectName(QStringLiteral("verticalLayout_5"));
@@ -43,23 +45,30 @@ QSOTableFrame::QSOTableFrame(QWidget *parent)
     QSOTable->horizontalHeader()->setSectionsMovable( true );
     QSOTable->horizontalHeader()->setContextMenuPolicy( Qt::CustomContextMenu );
 
-    int lcf;
-    TContestApp::getContestApp() ->getIntDisplayProfile(edpListCompression, lcf);
-//    delegate = QSharedPointer<HtmlDelegate>(new HtmlDelegate(1.0, lcf/100.0));
-    delegate = QSharedPointer<HtmlDelegate>(new HtmlDelegate("QSOTableFrame", 1.0, lcf/100.0, this));
+    ListV->addWidget(QSOTable);
+
+    onSetFont();
 
     qsoModel.delegate = delegate;
     qsoModel.setPanel(this);
 
-    QSOTable->setItemDelegate( delegate.data() );
-
     QSOTable->setModel(&qsoModel);
-
-
     connect( QSOTable->horizontalHeader(), &QHeaderView::customContextMenuRequested, this, &QSOTableFrame::onQSOGrid_customContextMenuRequested );
     connect( QSOTable->horizontalHeader(), &QHeaderView::sectionMoved, this, &QSOTableFrame::onQSOGrid_sectionMoved);
 
-    ListV->addWidget(QSOTable);
+}
+void QSOTableFrame::onSetFont()
+{
+    int lcf;
+    TContestApp::getContestApp() ->getIntDisplayProfile(edpListCompression, lcf);
+    delegate = QSharedPointer<HtmlDelegate>(new TestDelegate("QSOTableFrame", 1.0, lcf/100.0, QSOTable->font()));
+    QSOTable->setItemDelegate( delegate.data() );
+
+    QSize ms = delegate->docSize("XX");
+    QSOTable->verticalHeader()->setDefaultSectionSize(ms.height());
+    QSOTable->verticalHeader()->setMinimumSectionSize(10);
+
+    QSOTable->verticalHeader()->setSectionResizeMode(QHeaderView::Interactive);
 }
 
 QSOTableFrame::~QSOTableFrame()
@@ -91,22 +100,6 @@ void QSOTableFrame::buildFrame()
                       });
 
     restoreQSOTableColumns();
-
-    setPanelFont();
-
-    QSOTable->setFont(getPanelFont());
-    QSOTable->setItemDelegate( delegate.data() );
-
-    QSOTable->verticalHeader()->setSectionResizeMode(QHeaderView::Interactive);
-
-}
-void QSOTableFrame::setPanelFont()
-{
-    MinosPanel::setPanelFont();
-
-    QSize ms = delegate->docSize("XX");
-    QSOTable->verticalHeader()->setDefaultSectionSize(ms.height());
-    QSOTable->verticalHeader()->setMinimumSectionSize(10);
 }
 
 void QSOTableFrame::QSOTreeSelectContact( QSharedPointer<BaseContact> lct )

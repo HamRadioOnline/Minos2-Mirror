@@ -62,18 +62,10 @@ QVariant QSOGridModel::data( const QModelIndex &index, int role ) const
 
     QSharedPointer<BaseContact> ct = contest->pcontactAt( row);
     if (!ct)
-        return QVariant();
-
-    if (role == Qt::FontRole)
     {
-        if (minosPanel)
-        {
-            QFont f = minosPanel->font();
-            QString sf = f.toString();
-            return f;
-        }
         return QVariant();
     }
+
     if (role == Qt::BackgroundRole)
     {
         if ( ct->contactFlags.getValue() & FORCE_LOG )

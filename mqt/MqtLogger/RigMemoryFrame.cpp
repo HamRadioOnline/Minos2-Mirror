@@ -34,7 +34,7 @@ void RigMemoryFrame::traceMsg(QString msg)
     trace("RigMemoryFrame: " + msg);
 }
 RigMemoryFrame::RigMemoryFrame(StackedInfoFrame *parent) :
-    MinosPanel(parent)
+    QFrame(parent)
     , tslf(parent->tslf)
     , ui(new Ui::RigMemoryFrame)
     , ct(nullptr)
@@ -50,11 +50,7 @@ RigMemoryFrame::RigMemoryFrame(StackedInfoFrame *parent) :
     ui->rigMemTable->horizontalHeader()->setContextMenuPolicy( Qt::CustomContextMenu );
     ui->rigMemTable->horizontalHeader()->setSectionsMovable(true);
 
-    int lcf;
-    TContestApp::getContestApp() ->getIntDisplayProfile(edpListCompression, lcf);
-    delegate = QSharedPointer<HtmlDelegate>(new HtmlDelegate("RigMemoryFrame", 1.0, lcf/100.0, this)) ;
-    model.delegate = delegate;
-    ui->rigMemTable->setItemDelegate( delegate.data());
+    onSetFont();
 
     connect( ui->rigMemTable->horizontalHeader(), &QHeaderView::customContextMenuRequested, this, &RigMemoryFrame::onRigMemTable_customContextMenuRequested );
 
@@ -404,6 +400,15 @@ void RigMemoryFrame::sendUpdateMemories()
     }
 
     doTimer = true;
+}
+
+void RigMemoryFrame::onSetFont()
+{
+    int lcf;
+    TContestApp::getContestApp() ->getIntDisplayProfile(edpListCompression, lcf);
+    delegate = QSharedPointer<HtmlDelegate>(new HtmlDelegate("RigMemoryFrame", 1.0, lcf/100.0, font())) ;
+    model.delegate = delegate;
+    ui->rigMemTable->setItemDelegate( delegate.data());
 }
 //======================================================================================
 

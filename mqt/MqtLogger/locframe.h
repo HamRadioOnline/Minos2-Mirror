@@ -59,12 +59,13 @@ class LocFrame : public QFrame
 
 public:
     explicit LocFrame(QWidget *parent = nullptr);
-    ~LocFrame();
+    ~LocFrame()override;
     QSharedPointer<HtmlDelegate> delegate;
 
     void reInitialiseLocators();
     void setContest(BaseContestLog *contest);
     void setBand(QString band);
+    void onSetFont();
 
 private:
     Ui::LocFrame *ui;

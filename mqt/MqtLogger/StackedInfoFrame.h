@@ -26,7 +26,7 @@ public:
     ~StackedInfoFrame();
 
     void setCurrentFrameType(QString);
-
+    void onSetFont() override;
 private:
     Ui::StackedInfoFrame *ui;
 

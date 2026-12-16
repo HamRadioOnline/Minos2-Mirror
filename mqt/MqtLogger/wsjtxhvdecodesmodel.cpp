@@ -497,10 +497,10 @@ bool WSJTXHVDecodesProxyModel::filterAcceptsRow(int source_row, const QModelInde
 
     auto dc = &(*(dm->messages))[dm->messageBase + source_row];
 
-    if (dc->txrx == eTX) // show our own TX messages
+    if (dc->txrx == eTX) // don't show our own TX messages
     {
         // BUT they won't appear?
-        return true;
+        return false;
     }
     else if (dc->myCallIncluded)
     {
@@ -537,15 +537,6 @@ bool WSJTXHVDecodesProxyModel::lessThan(const QModelIndex &source_left, const QM
             new mult/bonus
             the rest in points order
      */
-
-    if (dcl.txrx == eTX && dcr.txrx != eTX)
-    {
-        return true;
-    }
-    if (dcl.txrx != eTX && dcr.txrx == eTX)
-    {
-        return false;
-    }
 
     if (dcl.myCallIncluded && !dcr.myCallIncluded)
     {

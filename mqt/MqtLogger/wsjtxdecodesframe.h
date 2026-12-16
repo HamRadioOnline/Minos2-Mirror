@@ -27,6 +27,7 @@ public:
     void restoreWSJTXTableColumns();
     void saveWSJTXTableColumns();
     void scrollToBottom();
+    void onSetFont();
 
     DecodesModel * decodes_model_ = nullptr;
     QMenu columnsMenu;
@@ -51,7 +52,6 @@ private slots:
     void on_doColumnChanges(BaseContestLog *b);
     void on_AfterLogContact(BaseContestLog *c);
     void do_reply(QModelIndex index);
-
 };
 
 #endif // WSJTXDECODESFRAME_H

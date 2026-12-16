@@ -25,13 +25,13 @@
 #include <QPainter>
 
 #include "AppStartup.h"
-#include "MinosLoggerEvents.h"
+//#include "MinosLoggerEvents.h"
 
 #include "htmldelegate.h"
 
 
-HtmlDelegate::HtmlDelegate(const QString &t, qreal wmult, qreal hmult, QWidget *widg)
-    :table(t), wmult(wmult), hmult(hmult), widget(widg)
+HtmlDelegate::HtmlDelegate(const QString &t, qreal wmult, qreal hmult, QFont ff)
+    :table(t), wmult(wmult), hmult(hmult), f(ff)
 {
     connect(&appStart, &AppStart::listCompressionChanged,
             this, &HtmlDelegate::onListCompressionChanged);
@@ -60,10 +60,11 @@ void HtmlDelegate::paint( QPainter *painter, const QStyleOptionViewItem &poption
 
     QTextDocument doc;
     doc.setHtml( option.text );
-    doc.setDefaultFont(painter->font());    // finally! gets the font right
+    doc.setDefaultFont(f);    // finally! gets the font right
 
     // Painting item without text - gives highlighting etc
     option.text = QString();
+    option.font = f;
 
     // in Qt 6, we seem to need the final widget parameter, or we get a crash deep in Qt
     style->drawControl( QStyle::CE_ItemViewItem, &option, painter, option.widget );
@@ -107,10 +108,7 @@ QSize HtmlDelegate::docSize(QString text) const
     QTextDocument doc;
     doc.setHtml( text );
     doc.setTextWidth( -1 );
-    if(widget)
-    {
-        doc.setDefaultFont(widget->font());
-    }
+    doc.setDefaultFont(f);
     return QSize( static_cast<int>(doc.idealWidth() * wmult), static_cast<int>(doc.size().height() * hmult) );
 }
 

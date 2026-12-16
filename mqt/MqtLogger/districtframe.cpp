@@ -17,38 +17,42 @@ QVector<GridColumn> DistrictGridModel::DistrictTreeColumns =
       GridColumn( ectName, "This is a long District", QT_TR_NOOP("District"), taLeftJustify )
    };
 
-DistrictFrame::DistrictFrame(StackedInfoFrame *parent) :
-    QFrame(parent),
-    tslf(parent->tslf),
-    ui(new Ui::DistrictFrame)
+void DistrictFrame::onSetFont()
 {
-    ui->setupUi(this);
-    ui->DistrictTable->horizontalHeader()->setContextMenuPolicy( Qt::CustomContextMenu );
-    ui->DistrictTable->horizontalHeader()->setSectionsMovable(true);
-
-    connect( ui->DistrictTable->horizontalHeader(), &QHeaderView::customContextMenuRequested, this, &DistrictFrame::onDistrictGrid_customContextMenuRequested );
-    connect( ui->DistrictTable->horizontalHeader(), &QHeaderView::sectionMoved, this, &DistrictFrame::onDistrictGrid_sectionMoved);
-    connect( ui->DistrictTable->horizontalHeader(), &QHeaderView::sectionResized, this, &DistrictFrame::on_sectionResized);
-
-    proxyModel.setSourceModel(&model);
-    ui->DistrictTable->setModel(&proxyModel);
-
     int lcf;
-    TContestApp::getContestApp() ->getIntDisplayProfile(edpListCompression, lcf);
-    delegate = QSharedPointer<HtmlDelegate>(new HtmlDelegate("DistrictFrame", 1.0, lcf/100.0, this));
+    TContestApp::getContestApp()->getIntDisplayProfile(edpListCompression, lcf);
+    delegate = QSharedPointer<HtmlDelegate>(
+        new HtmlDelegate("DistrictFrame", 1.0, lcf / 100.0, font()));
     model.delegate = delegate;
 
-    ui->DistrictTable->setItemDelegate( delegate.data() );
+    ui->DistrictTable->setItemDelegate(delegate.data());
     QSize ms = delegate->docSize("XX");
-    ui->DistrictTable->verticalHeader()->setDefaultSectionSize(ms.height() );
+    ui->DistrictTable->verticalHeader()->setDefaultSectionSize(ms.height());
 
-    createColumnsMenu(columnsMenu, &model, this,
-              [=]{
-                    viewColumn();
-              });
-
-    connect(&MinosLoggerEvents::mle, &MinosLoggerEvents::doColumnChanges, this, &DistrictFrame::on_doColumnChanges);
-
+}
+DistrictFrame::DistrictFrame(StackedInfoFrame *parent)
+    : QFrame(parent), tslf(parent->tslf), ui(new Ui::DistrictFrame) {
+    ui->setupUi(this);
+    ui->DistrictTable->horizontalHeader()->setContextMenuPolicy(
+        Qt::CustomContextMenu);
+    ui->DistrictTable->horizontalHeader()->setSectionsMovable(true);
+    
+    connect(ui->DistrictTable->horizontalHeader(),
+            &QHeaderView::customContextMenuRequested, this,
+            &DistrictFrame::onDistrictGrid_customContextMenuRequested);
+    connect(ui->DistrictTable->horizontalHeader(), &QHeaderView::sectionMoved,
+            this, &DistrictFrame::onDistrictGrid_sectionMoved);
+    connect(ui->DistrictTable->horizontalHeader(), &QHeaderView::sectionResized,
+            this, &DistrictFrame::on_sectionResized);
+    
+    proxyModel.setSourceModel(&model);
+    ui->DistrictTable->setModel(&proxyModel);
+    onSetFont();
+    
+    createColumnsMenu(columnsMenu, &model, this, [=] { viewColumn(); });
+    
+    connect(&MinosLoggerEvents::mle, &MinosLoggerEvents::doColumnChanges, this,
+            &DistrictFrame::on_doColumnChanges);
 }
 
 DistrictFrame::~DistrictFrame()

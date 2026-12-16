@@ -61,10 +61,10 @@ ClusterClientFrame::ClusterClientFrame(QWidget *parent):
 
     int lcf;
     MinosParameters::getMinosParameters() ->getIntDisplayProfile(edpListCompression, lcf);
-    dxDelegate = QSharedPointer<HtmlDelegate>(new HtmlDelegate("dxDelegate", 1.0, lcf/100.0, this)) ;
-    searchDelegate = QSharedPointer<HtmlDelegate>(new HtmlDelegate("searchDelegate", 1.0, lcf/100.0, this)) ;
-    callsignDelegate = QSharedPointer<HtmlDelegate>(new HtmlDelegate("callsignDelegate", 1.0, lcf/100.0, this)) ;
-    locatorDelegate = QSharedPointer<HtmlDelegate>(new HtmlDelegate("locatorDelegate", 1.0, lcf/100.0, this)) ;
+    dxDelegate = QSharedPointer<HtmlDelegate>(new HtmlDelegate("dxDelegate", 1.0, lcf/100.0, font())) ;
+    searchDelegate = QSharedPointer<HtmlDelegate>(new HtmlDelegate("searchDelegate", 1.0, lcf/100.0, font())) ;
+    callsignDelegate = QSharedPointer<HtmlDelegate>(new HtmlDelegate("callsignDelegate", 1.0, lcf/100.0, font())) ;
+    locatorDelegate = QSharedPointer<HtmlDelegate>(new HtmlDelegate("locatorDelegate", 1.0, lcf/100.0, font())) ;
 
     setMouseTracking(true);
     mouseInFrameTimer = new QTimer(this);
