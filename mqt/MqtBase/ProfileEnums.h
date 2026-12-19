@@ -23,7 +23,7 @@ enum LOGGERPROFILE {
     elpDigiFunctionKeyFile,
 
     elpWSJTX1TestEnabled,
-    //elpWSJTX1TestCQ,
+    elpWSJTX1Testing,
     //elpWSJTX1NonTestCQ,
     elpWSJTXUdpRecEnabled,
     elpWSJTXUdpRecPath,

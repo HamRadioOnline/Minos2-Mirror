@@ -27,7 +27,6 @@ WsjtxFrame::WsjtxFrame(TSingleLogFrame *parent) :
     , tslf(parent)
 {
     ui->setupUi(this);
-
     ui->decodesFrame->initialise(this);
     ui->HVFrame->initialise(this);
 
@@ -58,6 +57,11 @@ WsjtxFrame::WsjtxFrame(TSingleLogFrame *parent) :
     adjustMargins(ui->wframe->layout(), ls, cml, cmt, cmr, cmb);
     removeFrameBoxes(ui->wframe->layout());
     ui->decodeTabs->setCurrentIndex(0);
+    TContestApp::getContestApp() ->loggerBundle.getBoolProfile( elpWSJTX1Testing, testMode );
+    if (!testMode)
+    {
+        ui->decodeTabs->setTabVisible(1, false);
+    }
 }
 WsjtxFrame::~WsjtxFrame()
 {

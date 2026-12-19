@@ -89,6 +89,7 @@ private:
     TSingleLogFrame *tslf = nullptr;
     bool fast_mode_ = false;
     QString id_;
+    bool testMode = false;
     bool showTest = false;
     bool inDecode = false;
     int lastcolour = 0;

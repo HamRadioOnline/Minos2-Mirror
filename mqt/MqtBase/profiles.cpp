@@ -55,8 +55,8 @@ BundleFile::BundleFile( PROFILES p )
         entries.push_back(  QSharedPointer<ProfileEntry> (new ProfileEntry( elpListsSection, "ListsSection", "Default", QT_TR_NOOP("Preload Lists file section"), QT_TR_NOOP("Section to use in lists preload file"), false ) ) );
 
         entries.push_back(  QSharedPointer<ProfileEntry> (new ProfileEntry( elpWSJTX1TestEnabled, "WSJTXTestEnabled", false, QT_TR_NOOP("WSJTX 1 Test Enabled"), QT_TR_NOOP("WSJTX 1 Test Enabled"), false ) ) );
-        // entries.push_back(  QSharedPointer<//ProfileEntry> (new ProfileEntry( elpWSJTX1TestCQ, "WSJTXTestCQ", "", QT_TR_NOOP("CQ types in test mode"), QT_TR_NOOP("CQ types in test mode"), "" ) ) );
-        // entries.push_back(  QSharedPointer<//ProfileEntry> (new ProfileEntry( elpWSJTX1NonTestCQ, "WSJTXNonTestCQ", "\"\"", QT_TR_NOOP("CQ types in ordinary mode"), QT_TR_NOOP("CQ types in ordinary mode"), "" ) ) );
+        entries.push_back(  QSharedPointer<ProfileEntry> (new ProfileEntry( elpWSJTX1Testing, "WSJTXTesting", false, QT_TR_NOOP("test mode"), QT_TR_NOOP("test mode"), false ) ) );
+        // entries.push_back(  QSharedPointer<ProfileEntry> (new ProfileEntry( elpWSJTX1NonTestCQ, "WSJTXNonTestCQ", "\"\"", QT_TR_NOOP("CQ types in ordinary mode"), QT_TR_NOOP("CQ types in ordinary mode"), "" ) ) );
         entries.push_back(  QSharedPointer<ProfileEntry> (new ProfileEntry( elpWSJTXUdpRecEnabled, "WSJTXUdpRecEnabled", false, QT_TR_NOOP("WSJTX UDP record Enabled"), QT_TR_NOOP("WSJTX UDP Record Enabled"), false ) ) );
         entries.push_back(  QSharedPointer<ProfileEntry> (new ProfileEntry( elpWSJTXUdpRecPath, "WSJTXUdpRecPath", "./WSJTXRecord", QT_TR_NOOP("WSJTX Path to record incoming UDP"), QT_TR_NOOP("WSJTX Path to record incoming UDP"), false ) ) );
 

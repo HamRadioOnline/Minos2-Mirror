@@ -157,7 +157,11 @@ void WSJTXHVDecodesFrame::scrollToTop()
 }
 void WSJTXHVDecodesFrame::setTX(decodeMessage *tx)
 {
-    ui->TXLabel->setText(tx->message);
+    QString msg = "<span style=\"background-color:yellow;\"><font color='black'>";
+    msg.append(tx->message);
+    msg.append("</font>");
+
+    ui->TXLabel->setText(msg);
 }
 void WSJTXHVDecodesFrame::doTimeChange()
 {

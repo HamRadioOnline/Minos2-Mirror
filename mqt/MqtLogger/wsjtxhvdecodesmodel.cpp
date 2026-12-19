@@ -213,7 +213,7 @@ QVariant WSJTXHVDecodesModel::data (QModelIndex const& pindex, int role) const
                      && msg.message.contains (base_call_re_))
             {
                 // my call in message - colour red(ish)
-                c = QColor(0x00FF80C0).lighter(115);
+                c = QColor(0x00FF80C0)/*.lighter(115)*/;
             }
             else if (msg.mstage == emsCQ)
             {
