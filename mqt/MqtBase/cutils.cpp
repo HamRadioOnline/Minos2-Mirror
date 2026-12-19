@@ -502,7 +502,6 @@ QString anchoredPattern(const QString &expression)
            + expression
            + QLatin1String(")\\z");
 }
-
 void adjustMargins(QLayout *layout, int ls, int cml, int cmt, int cmr, int cmb)
 {
     if (layout)
@@ -566,6 +565,16 @@ void adjustMargins(QLayout *layout, int ls, int cml, int cmt, int cmr, int cmb)
         }
         layout->setSpacing(ls);
         layout->setContentsMargins(cml, cmt, cmr, cmb);
+
+        // this doesn't seem to work
+        // QList<QLayout *> layouts = layout->findChildren<QLayout *>();
+        // for (const auto &l:QASCONST(layouts))
+        // {
+        //     l->setSpacing(ls);
+        //     l->setContentsMargins(cml, cmt, cmr, cmb);
+        // }
+        // layout->setSpacing(ls);
+        // layout->setContentsMargins(cml, cmt, cmr, cmb);
     }
 }
 void removeFrameBoxes(QLayout *layout)
@@ -617,8 +626,16 @@ void removeFrameBoxes(QLayout *layout)
                 }
             }
         }
+
+        // this doesn't seem to work
+        // QList<QFrame *> frames = layout->findChildren<QFrame *>();
+        // for (const auto &f:QASCONST(frames))
+        // {
+        //     f->setFrameShape(QFrame::NoFrame);
+        // }
     }
 }
+
 bool isPureNumeric ( const QString &s )
 {
     int slen = s.length();
